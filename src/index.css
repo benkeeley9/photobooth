@@ -65,3 +65,20 @@ button:focus-visible { outline: 3px solid var(--color-go); outline-offset: 3px; 
 @media (prefers-reduced-motion: reduce) {
   .flash, .pop { animation-duration: 1ms; }
 }
+
+/* ---- Christmas theme ---- */
+/* Falling snow: each flake drifts from above the screen to below it, forever. */
+@keyframes snowfall {
+  from { transform: translate3d(0, -12vh, 0) rotate(0deg); }
+  to   { transform: translate3d(var(--drift, 0), 112vh, 0) rotate(var(--spin, 200deg)); }
+}
+.snow { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 30; }
+.snow img { position: absolute; top: 0; animation: snowfall linear infinite; will-change: transform; }
+
+/* Speech bubble pops up and fades. */
+@keyframes bubble { 0% { transform: scale(0.5); opacity: 0; } 15% { transform: scale(1.08); opacity: 1; } 25% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+.bubble { animation: bubble 1500ms ease-out both; transform-origin: bottom right; }
+
+@media (prefers-reduced-motion: reduce) {
+  .snow img { animation: none; top: var(--rest, 40%); }
+}

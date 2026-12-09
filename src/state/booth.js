@@ -11,6 +11,8 @@ let state = {
   frameIndex: Number(saved('pb.frame', '0')) || 0,
   sound: saved('pb.sound', '0') === '1',   // muted by default
   eyeEdge: saved('pb.eye', 'top'),         // which screen edge the camera is on: top | left | right
+  theme: saved('pb.theme', 'christmas'),   // 'plain' | 'christmas'
+  autoShare: saved('pb.autoshare', '1') === '1', // open the share sheet when the printed strip is tapped
 };
 const listeners = new Set();
 
@@ -22,6 +24,8 @@ export function setBooth(patch) {
     localStorage.setItem('pb.frame', String(state.frameIndex));
     localStorage.setItem('pb.sound', state.sound ? '1' : '0');
     localStorage.setItem('pb.eye', state.eyeEdge);
+    localStorage.setItem('pb.theme', state.theme);
+    localStorage.setItem('pb.autoshare', state.autoShare ? '1' : '0');
   } catch { /* private mode: settings just won't persist */ }
   listeners.forEach((fn) => fn());
 }

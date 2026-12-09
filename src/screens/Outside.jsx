@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Wobble from '../components/Wobble.jsx';
+import Cat from '../components/Cat.jsx';
+import { Snowfall, BackgroundFlakes, ChristmasWashes, ChristmasDecor } from '../components/Christmas.jsx';
 import { listStrips } from '../lib/storage.js';
 import { stopCamera } from '../lib/camera.js';
+import { useBooth, setBooth } from '../state/booth.js';
 
 // Sample strips shown in the lightbox until you have taken real ones.
 const SAMPLE_STRIPS = [
   { tilt: -4, lift: 0 }, { tilt: 2, lift: -3 }, { tilt: -2, lift: 2 }, { tilt: 3, lift: -2 }, { tilt: -3, lift: 1 },
 ];
+
+// Themes, in the order the "theme" link cycles through them. Add new ones here.
+const THEMES = ['plain', 'christmas'];
 
 // Turns drawing coordinates (the booth SVG is 1000 x 900 units) into % positions,
 // so HTML overlays sit exactly on top of the drawing at any screen size.
@@ -19,6 +25,8 @@ export default function Outside() {
   // useState: a value React remembers between renders. Changing it re-draws the screen.
   const [opening, setOpening] = useState(false);
   const navigate = useNavigate();
+  const { theme } = useBooth();
+  const xmas = theme === 'christmas';
   const [recent, setRecent] = useState([]);   // image addresses of your last 5 strips
 
   // useEffect runs once the screen is showing: load the newest strips from the gallery.
@@ -39,15 +47,19 @@ export default function Outside() {
     setTimeout(() => navigate('/booth'), 380); // then walk in
   }
 
+  const nextTheme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length] || THEMES[0];
+
   return (
     <main className="h-full flex items-center justify-center overflow-hidden">
+      {xmas && <BackgroundFlakes />}
       {/* The stage keeps the booth's 10:9 shape and fits inside any screen, either orientation */}
       <div className="stage" style={{ width: 'min(96vw, calc(94dvh * 10 / 9))', aspectRatio: '10 / 9' }}>
+        {xmas && <ChristmasWashes at={at} />}
         <Wobble name="outside/booth" className="abs inset-0" />
 
         {/* sign lettering */}
         <div className="abs flex items-center justify-center" style={at(76, 46, 608, 98)}>
-          <span className="font-sign font-light" style={{ fontSize: '6.7cqw', letterSpacing: '0.08em', paddingTop: '0.12em' }}>
+          <span className="font-sign font-light" style={{ fontSize: '6.7cqw', letterSpacing: '0.08em', paddingTop: '0.12em', color: xmas ? '#7a1414' : undefined }}>
             PHOTOBOOTH
           </span>
         </div>
@@ -88,16 +100,26 @@ export default function Outside() {
           <span className="abs boil-text" style={{ left: '10%', top: '27%', fontSize: '4.6cqw' }}>enter</span>
         </button>
 
-        <div className="abs text-center" style={at(60, 198, 880, 40)}>
-          <span className="boil-text opacity-60" style={{ fontSize: '2.6cqw' }}>4 pics · $0 · no coins needed</span>
-        </div>
+        {xmas ? <ChristmasDecor at={at} /> : (
+          <div className="abs text-center" style={at(60, 198, 880, 40)}>
+            <span className="boil-text opacity-60" style={{ fontSize: '2.6cqw' }}>4 pics · $0 · no coins needed</span>
+          </div>
+        )}
 
-        <button type="button" onClick={() => navigate('/help')} aria-label="Help" className="abs"
-          style={at(820, 742, 80, 80)}>
+        {/* the cat sits on the roof, right of the sign */}
+        <Cat hat={xmas} style={at(762, 74, 150, 125)} />
+
+        <button type="button" onClick={() => navigate('/help')} aria-label="Help" className="abs" style={at(128, 752, 78, 78)}>
           <Wobble name="ui/round" className="abs inset-0" />
           <span className="abs boil-text" style={{ inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '5cqw' }}>?</span>
         </button>
+
+        <button type="button" onClick={() => setBooth({ theme: nextTheme })} className="abs boil-text underline opacity-70"
+          style={{ ...at(60, 858, 320, 40), fontSize: '2.6cqw', textAlign: 'left' }}>
+          theme: {theme} · change
+        </button>
       </div>
+      {xmas && <Snowfall />}
     </main>
   );
 }

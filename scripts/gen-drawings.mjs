@@ -147,6 +147,67 @@ const drawings = {
     shapes: [circle(26, 24, 30), circle(26, 66, 30), line(40, 32, 122, 70), line(40, 58, 122, 20)],
   },
 
+  // ---- the booth cat (sits on the roof in every theme)
+  'outside/cat': {
+    w: 150, h: 125,
+    shapes: [
+      curve([[104, 108], [126, 114], [138, 98], [130, 80]]),                      // tail
+      path('M 50 118 C 30 118 28 72 55 60 C 80 50 108 62 108 90 C 110 108 104 118 92 118 Z', filled), // body
+      line(64, 94, 64, 117), line(84, 94, 84, 117),                               // front legs
+      circle(75, 42, 50, filled),                                                 // head
+      poly([[56, 28], [57, 5], [72, 19]]), poly([[78, 19], [93, 5], [94, 28]]),   // ears
+      circle(66, 40, 5), circle(84, 40, 5),                                       // eyes
+      poly([[72, 48], [78, 48], [75, 52], [72, 48]]),                             // nose
+      line(60, 48, 40, 44), line(60, 52, 40, 55), line(90, 48, 110, 44), line(90, 52, 110, 55), // whiskers
+    ],
+  },
+
+  // ---- christmas theme
+  'xmas/wire': {
+    w: 880, h: 60,
+    shapes: [curve(Array.from({ length: 23 }, (_, i) => [i * 40, i % 2 === 0 ? 8 : 26]))],
+  },
+  'xmas/bulb': { w: 30, h: 46, shapes: [rect(10, 2, 10, 9, filled), ellipse(15, 28, 22, 30)] },
+  'xmas/string': { w: 190, h: 20, shapes: [curve([[4, 5], [50, 12], [95, 14], [140, 12], [186, 5]])] },
+  'xmas/stocking': {
+    w: 60, h: 92,
+    shapes: [
+      line(29, 0, 29, 8),
+      path('M 14 22 V 56 Q 12 76 22 84 Q 40 92 54 82 Q 62 74 54 66 Q 46 62 44 52 V 22'),
+      rect(10, 8, 38, 15, filled),
+      line(20, 70, 30, 80),
+    ],
+  },
+  'xmas/tree': {
+    w: 160, h: 310,
+    shapes: [
+      rect(66, 262, 28, 36, filled),
+      poly([[80, 140], [8, 262], [152, 262], [80, 140]], filled),
+      poly([[80, 86], [24, 184], [136, 184], [80, 86]], filled),
+      poly([[80, 40], [40, 114], [120, 114], [80, 40]], filled),
+      star(80, 24, 20, filled),
+      curve([[52, 100], [78, 110], [108, 98]]), curve([[38, 166], [80, 180], [124, 162]]),
+      curve([[26, 238], [80, 254], [136, 234]]),
+    ],
+  },
+  'xmas/flake': {
+    w: 60, h: 60,
+    shapes: [
+      line(30, 4, 30, 56), line(7, 17, 53, 43), line(7, 43, 53, 17),
+      poly([[24, 10], [30, 16], [36, 10]]), poly([[24, 50], [30, 44], [36, 50]]),
+      poly([[9, 27], [16, 22], [10, 13]]), poly([[51, 33], [44, 38], [50, 47]]),
+      poly([[9, 33], [16, 38], [10, 47]]), poly([[51, 27], [44, 22], [50, 13]]),
+    ],
+  },
+  'xmas/hat': {
+    w: 70, h: 56,
+    shapes: [
+      path('M 10 44 C 14 20 30 6 48 10 C 58 14 62 26 60 36', filled),
+      round(4, 40, 50, 13, 6, filled),
+      circle(60, 40, 13, filled),
+    ],
+  },
+
   // ---- shared UI bits
   'ui/button': { w: 260, h: 90, stretch: true, shapes: [rect(6, 6, 248, 78, filled)] },
   'ui/round': { w: 90, h: 90, shapes: [circle(45, 45, 78, filled)] },
@@ -192,7 +253,7 @@ const SLOTS = [80, 920, 1760, 2600].map((y) => ({ x: 80, y, w: 1040, h: 780 }));
 const frameJson = (id, name, extra) => JSON.stringify(
   { id, name, size: [1200, 3600], photos: SLOTS, background: '#ffffff', image: null, layer: 'over', ...extra }, null, 2) + '\n';
 
-write(join(PUBLIC, 'frames/index.json'), JSON.stringify(['white', 'black', 'doodle'], null, 2) + '\n');
+write(join(PUBLIC, 'frames/index.json'), JSON.stringify(['white', 'black', 'doodle', 'christmas'], null, 2) + '\n');
 write(join(PUBLIC, 'frames/white/frame.json'), frameJson('white', 'Plain white'));
 write(join(PUBLIC, 'frames/black/frame.json'), frameJson('black', 'Plain black', { background: '#111111' }));
 write(join(PUBLIC, 'frames/doodle/frame.json'), frameJson('doodle', 'Doodles', { image: 'frame.svg' }));
@@ -208,6 +269,21 @@ const doodles = [
 ];
 write(join(PUBLIC, 'frames/doodle/frame.svg'),
   `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="3600" viewBox="0 0 1200 3600" stroke-linecap="round" stroke-linejoin="round">${renderShapes(doodles, 7000, thick)}</svg>\n`);
+
+// Christmas frame: red and green doodles drawn over the photos.
+const RED = { stroke: '#b3261e' }, GREEN = { stroke: '#1f7a3d' }, GOLD = { stroke: '#c9971a' };
+const miniTree = (cx, cy, s, o) => poly([[cx, cy - s], [cx - s * 0.7, cy + s * 0.5], [cx + s * 0.7, cy + s * 0.5], [cx, cy - s]], o);
+const flake = (cx, cy, r, o) => [line(cx, cy - r, cx, cy + r, o), line(cx - r * 0.87, cy - r / 2, cx + r * 0.87, cy + r / 2, o), line(cx - r * 0.87, cy + r / 2, cx + r * 0.87, cy - r / 2, o)];
+const xmasDoodles = [
+  ...SLOTS.map((s, i) => rect(s.x - 6, s.y - 6, s.w + 12, s.h + 12, i % 2 ? GREEN : RED)),
+  miniTree(160, 3490, 70, GREEN), miniTree(1040, 3490, 70, GREEN), star(600, 3480, 62, GOLD),
+  ...flake(360, 3490, 40, RED), ...flake(840, 3490, 40, RED),
+  ...[890, 1730, 2570].flatMap((y, i) => [star(300, y, 22, GOLD), miniTree(600, y + 4, 24, GREEN), star(900, y, 22, GOLD), circle(450, y, 20, i % 2 ? GREEN : RED), circle(750, y, 20, i % 2 ? RED : GREEN)]),
+  ...flake(40, 1300, 22, GREEN), ...flake(1160, 2200, 22, GREEN), ...flake(40, 2990, 22, RED), ...flake(1160, 470, 22, RED),
+];
+write(join(PUBLIC, 'frames/christmas/frame.json'), frameJson('christmas', 'Christmas', { image: 'frame.svg' }));
+write(join(PUBLIC, 'frames/christmas/frame.svg'),
+  `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="3600" viewBox="0 0 1200 3600" stroke-linecap="round" stroke-linejoin="round">${renderShapes(xmasDoodles, 9000, thick)}</svg>\n`);
 
 // Template you can trace over when drawing your own frame.
 write(join(PUBLIC, 'frames/template.svg'),

@@ -7,6 +7,7 @@ import { finishStrip } from '../lib/storage.js';
 import { stopCamera } from '../lib/camera.js';
 import { getBooth, getShots } from '../state/booth.js';
 import { play } from '../lib/sound.js';
+import { shareStrip } from '../lib/share.js';
 
 const p = place(1000, 1000);
 const WAIT_SECONDS = 5;
@@ -33,7 +34,7 @@ export default function Pickup() {
         const record = await finishStrip(shots, frame, mode);
         if (!alive) return;
         url = URL.createObjectURL(record.blob); // temporary address for showing the saved image
-        setStrip({ id: record.id, url });
+        setStrip({ id: record.id, url, blob: record.blob, createdAt: record.createdAt });
       } catch (err) {
         console.error(err);
         if (alive) setFailed(true);
@@ -57,6 +58,13 @@ export default function Pickup() {
     return () => clearTimeout(t);
   }, [ready]);
 
+  // Taking the strip counts as a tap, and a tap is the one moment a website may open the
+  // share sheet. So we open it right here: "Save Image" is then the only thing left to press.
+  const takeStrip = () => {
+    if (getBooth().autoShare) shareStrip(strip.blob, strip.createdAt, { fallback: false }).catch(() => {});
+    navigate(`/strip/${strip.id}`, { replace: true });
+  };
+
   return (
     <main className="h-full flex items-center justify-center overflow-hidden">
       <div className="stage" style={stageStyle(1000, 1000)}>
@@ -76,7 +84,7 @@ export default function Pickup() {
         {/* the strip slides down out of the slot */}
         <div style={{ ...p(442, 632, 116, 350), overflow: 'hidden' }}>
           {strip && (
-            <button type="button" onClick={() => navigate(`/strip/${strip.id}`, { replace: true })} aria-label="Open your photo strip"
+            <button type="button" onClick={takeStrip} aria-label="Take your photo strip"
               style={{ display: 'block', width: '100%', transform: out ? 'translateY(0)' : 'translateY(-104%)',
                        transition: 'transform 2200ms cubic-bezier(.3,.1,.3,1)' }}>
               <img src={strip.url} alt="Your photo strip" draggable={false}
@@ -87,7 +95,7 @@ export default function Pickup() {
         <Wobble name="pickup/slot" style={p(290, 588, 420, 70)} />
 
         <div className="text-center" style={p(590, 760, 380, 110)}>
-          {out && <span className="boil-text" style={{ fontSize: '4.2cqw' }}>← tap your strip</span>}
+          {out && <span className="boil-text" style={{ fontSize: '4.2cqw' }}>← tap your strip<br />to save it</span>}
           {failed && (
             <button type="button" onClick={() => navigate('/booth', { replace: true })} className="boil-text underline" style={{ fontSize: '3.6cqw' }}>
               printing failed · try again

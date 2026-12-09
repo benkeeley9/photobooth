@@ -1,9 +1,10 @@
 import { useNavigate } from 'react-router-dom';
 import DoodleButton from '../components/DoodleButton.jsx';
+import { useBooth, setBooth } from '../state/booth.js';
 
 const QA = [
   ['How do I get a strip into Photos?',
-   'On the strip screen tap "share / save to photos", then "Save Image". Or press and hold the strip and choose "Save to Photos". Websites are not allowed to save to Photos without that one tap.'],
+   'When your strip prints, tap it: the save menu opens by itself, then press "Save Image". You can also use "share / save to photos" on the strip screen, or press and hold the strip. Websites are not allowed to save to Photos with no tap at all.'],
   ['Where do strips go automatically?',
    'Every strip is saved on this iPad the moment it prints. Find them under Gallery. They stay on this device and are never uploaded.'],
   ['It keeps asking for the camera.',
@@ -20,6 +21,7 @@ const QA = [
 
 export default function Help() {
   const navigate = useNavigate();
+  const { autoShare, sound } = useBooth();
   return (
     <main className="page h-full overflow-auto" style={{ padding: '3vmin 5vmin 8vmin' }}>
       <div className="flex items-center" style={{ gap: '4vmin', marginBottom: '3vmin' }}>
@@ -27,6 +29,10 @@ export default function Help() {
         <span className="font-sign font-light" style={{ fontSize: '2em', letterSpacing: '0.12em' }}>HOW IT WORKS</span>
       </div>
       <div style={{ maxWidth: '46em', margin: '0 auto' }}>
+        <section className="flex flex-wrap items-center" style={{ gap: '1em', marginBottom: '1.6em' }}>
+          <DoodleButton onClick={() => setBooth({ autoShare: !autoShare })}>save menu on strip tap: {autoShare ? 'on' : 'off'}</DoodleButton>
+          <DoodleButton onClick={() => setBooth({ sound: !sound })}>sound: {sound ? 'on' : 'off'}</DoodleButton>
+        </section>
         {QA.map(([q, a]) => (
           <section key={q} style={{ marginBottom: '1.4em' }}>
             <h2 className="boil-text" style={{ fontSize: '1.35em', fontWeight: 700 }}>{q}</h2>

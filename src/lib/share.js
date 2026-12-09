@@ -7,8 +7,8 @@ export function stripFileName(createdAt) {
   return `photobooth-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.jpg`;
 }
 
-// Returns 'shared', 'cancelled' or 'downloaded'.
-export async function shareStrip(blob, createdAt) {
+// Returns 'shared', 'cancelled', 'downloaded', or 'unsupported' (only when fallback is off).
+export async function shareStrip(blob, createdAt, { fallback = true } = {}) {
   const file = new File([blob], stripFileName(createdAt), { type: 'image/jpeg' });
   if (navigator.canShare?.({ files: [file] })) {
     try {
@@ -19,6 +19,7 @@ export async function shareStrip(blob, createdAt) {
       // anything else: fall through to a plain download
     }
   }
+  if (!fallback) return 'unsupported';
   // Fallback for browsers without a share sheet: download the file (goes to Files on iPad).
   const url = URL.createObjectURL(blob); // a temporary address that points at the in-memory file
   const a = document.createElement('a');
