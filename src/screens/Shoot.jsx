@@ -12,6 +12,20 @@ const p = place(1000, 800);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const SHOTS = 4;
 
+// Little cheers shown between photos. Each session picks a few at random, never the
+// same one twice in a row.
+const CHEERS = [
+  'looking good!', 'work it!', 'silly one!', 'cute!', 'gorgeous!', 'say cheese!', 'strike a pose!',
+  'love it!', 'big smile!', 'so photogenic!', 'make a face!', 'one for grandma!', 'squish together!',
+  'nailed it!', 'superstar!', 'now a goofy one!', 'that is the one!', 'too cool!',
+];
+function pickCheers(n) {
+  const pool = [...CHEERS];
+  // shuffle: swap each card with a random earlier one, then take the first n
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return pool.slice(0, n);
+}
+
 export default function Shoot() {
   const navigate = useNavigate();
   const frames = useFrames();
@@ -35,6 +49,7 @@ export default function Shoot() {
       await wait(1400);
 
       const photos = [];
+      const cheers = pickCheers(SHOTS - 1);
       for (let i = 0; i < SHOTS; i++) {
         setNote(`photo ${i + 1} of ${SHOTS}`);
         for (const n of [3, 2, 1]) {
@@ -47,7 +62,7 @@ export default function Shoot() {
         photos.push(grabFrame(v));          // take the picture
         setFlash((f) => f + 1); play('shutter');
         setTaken(i + 1);
-        setNote(i + 1 < SHOTS ? 'nice! next pose…' : 'all done!');
+        setNote(i + 1 < SHOTS ? cheers[i] : 'all done!');
         await wait(i + 1 < SHOTS ? 1500 : 800);
       }
       if (cancelled) return;
