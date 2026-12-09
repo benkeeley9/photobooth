@@ -7,10 +7,15 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'drawings');
+const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
+const OUT = join(PUBLIC, 'drawings');
 const INK = '#111';
 const PAPER = '#f6f6f6';
 const VARIANTS = 3;
+
+// How lively the lines are. Higher = shakier. (0.6 / 0.8 is a gentle boil.)
+const ROUGHNESS = 0.6;
+const BOWING = 0.8;
 
 // Small helpers so the scene descriptions below stay readable.
 // Each returns a "shape spec": [rough.js method name, arguments, optional style overrides].
@@ -22,6 +27,20 @@ const curve = (pts, o) => ['curve', [pts], o];
 const poly = (pts, o) => ['linearPath', [pts], o];
 const path = (d, o) => ['path', [d], o];
 const filled = { fill: PAPER, fillStyle: 'solid' }; // paper-coloured fill, hides what is behind
+// rectangle with rounded corners
+const round = (x, y, w, h, r, o) => path(
+  `M ${x + r} ${y} H ${x + w - r} Q ${x + w} ${y} ${x + w} ${y + r} V ${y + h - r} Q ${x + w} ${y + h} ${x + w - r} ${y + h} H ${x + r} Q ${x} ${y + h} ${x} ${y + h - r} V ${y + r} Q ${x} ${y} ${x + r} ${y} Z`, o);
+const heart = (cx, cy, s, o) => path(
+  `M ${cx} ${cy + s * 0.9} C ${cx - s * 1.4} ${cy - s * 0.2}, ${cx - s * 0.6} ${cy - s * 1.1}, ${cx} ${cy - s * 0.3} C ${cx + s * 0.6} ${cy - s * 1.1}, ${cx + s * 1.4} ${cy - s * 0.2}, ${cx} ${cy + s * 0.9}`, o);
+const star = (cx, cy, r, o) => {
+  const pts = [];
+  for (let i = 0; i <= 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rr = i % 2 === 0 ? r : r * 0.45;
+    pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+  }
+  return poly(pts, o);
+};
 
 // A wavy, roughly vertical line: used for curtain folds.
 function fold(x, y1, y2, sway, phase = 0) {
@@ -35,41 +54,33 @@ function fold(x, y1, y2, sway, phase = 0) {
 }
 
 // ---------------------------------------------------------------- scenes
-// name -> { w, h, shapes }. Coordinates are in the drawing's own viewBox units.
+// name -> { w, h, shapes, stretch? }. Coordinates are in the drawing's own viewBox units.
+// stretch: true lets the drawing be squashed to any box shape (used for buttons).
 const drawings = {
-  // The whole booth exterior, minus the parts that move (curtain) or are tapped (enter box).
+  // ---- outside
   'outside/booth': {
     w: 1000, h: 900,
     shapes: [
-      // marquee sign: double frame on two posts
       rect(60, 30, 640, 130), rect(76, 46, 608, 98),
       line(130, 160, 130, 192), line(148, 160, 148, 192),
       line(612, 160, 612, 192), line(630, 160, 630, 192),
-      // booth body with a top band and two dividers
       rect(60, 192, 880, 660),
       line(60, 242, 940, 242),
       line(520, 242, 520, 852), line(780, 242, 780, 852),
-      // strip lightbox (the strips themselves are HTML, placed on top)
       rect(110, 290, 360, 220), rect(130, 308, 320, 184),
-      // curly arrow pointing from the label up to the lightbox
       path('M 420 600 C 470 590, 480 545, 445 540 C 420 538, 420 565, 448 560 C 470 555, 462 528, 440 522'),
       poly([[452, 536], [438, 521], [458, 516]]),
-      // coin slot
       rect(262, 610, 64, 58), circle(294, 632, 16), line(282, 654, 306, 654),
-      // bill slot
       rect(262, 684, 64, 128), rect(278, 702, 32, 92), line(294, 712, 294, 784),
-      // stool under the curtain
       ellipse(650, 672, 150, 44),
       curve([[578, 676], [600, 702], [650, 710], [700, 702], [722, 676]]),
       line(640, 710, 636, 808), line(662, 710, 666, 808),
       ellipse(651, 818, 112, 30),
-      // mirror with glare marks
       rect(806, 292, 108, 240),
       line(826, 332, 850, 314), line(832, 346, 862, 324),
       line(866, 508, 896, 486), line(880, 512, 898, 499),
     ],
   },
-  // Curtain: drawn separately so it can slide aside when you tap enter.
   'outside/curtain': {
     w: 260, h: 430,
     shapes: [
@@ -77,54 +88,131 @@ const drawings = {
       fold(22, 6, 392, 10, 0), fold(62, 6, 404, 12, 1.2), fold(98, 6, 388, 9, 2.4),
       fold(134, 6, 408, 13, 0.6), fold(170, 6, 394, 10, 3.1), fold(206, 6, 406, 12, 1.9),
       fold(240, 6, 390, 8, 4.0),
-      // scalloped hem
       curve([[22, 392], [42, 416], [62, 404], [80, 384], [98, 388], [116, 420], [134, 408],
              [152, 382], [170, 394], [188, 418], [206, 406], [224, 380], [240, 390]]),
-      // short inner creases
       fold(44, 60, 210, 5, 0.5), fold(118, 110, 300, 6, 2.0), fold(188, 40, 180, 5, 1.0),
     ],
   },
-  // Box behind the "enter" label. Paper-filled so curtain lines do not show through.
   'outside/enter': {
     w: 240, h: 110,
     shapes: [
       rect(8, 8, 224, 94, filled),
-      // little door-with-arrow icon
       line(150, 55, 190, 55), poly([[178, 43], [191, 55], [178, 67]]),
       poly([[196, 34], [210, 34], [210, 76], [196, 76]]),
     ],
   },
-  // Tiny frame for the "gallery" doodle button.
-  'outside/gallery': {
-    w: 120, h: 100,
-    shapes: [rect(14, 20, 70, 62, filled), rect(34, 10, 70, 62, filled), circle(56, 32, 12),
-             poly([[40, 66], [60, 44], [74, 58], [84, 50], [98, 66]])],
+
+  // ---- inside the booth
+  'inside/screen': { w: 700, h: 110, shapes: [rect(4, 4, 692, 102), rect(16, 16, 668, 78)] },
+  'inside/lightbox': { w: 340, h: 440, shapes: [rect(4, 4, 332, 432), rect(22, 22, 296, 396)] },
+  'inside/eyeArrow': { w: 150, h: 50, shapes: [line(6, 25, 138, 25), poly([[118, 8], [141, 25], [118, 42]])] },
+  'inside/sticker': { w: 140, h: 140, shapes: [circle(70, 70, 126)] },
+  'inside/toggleBw': {
+    w: 130, h: 60,
+    shapes: [round(5, 8, 120, 44, 22), circle(34, 30, 40, filled), line(34, 30, 84, 30), circle(34, 30, 10)],
   },
+  'inside/toggleColor': {
+    w: 130, h: 60,
+    shapes: [round(5, 8, 120, 44, 22), circle(96, 30, 40, filled), line(96, 30, 46, 30), circle(96, 30, 10)],
+  },
+  'inside/instructions': {
+    w: 640, h: 220,
+    shapes: [round(4, 4, 632, 212, 34), line(215, 22, 215, 198), line(425, 22, 425, 198)],
+  },
+  'inside/selectPanel': {
+    w: 110, h: 220,
+    shapes: [rect(4, 4, 102, 212), circle(55, 48, 58), rect(48, 100, 14, 40), rect(30, 156, 50, 44)],
+  },
+  'inside/leverTrack': {
+    w: 100, h: 370,
+    shapes: [round(30, 8, 40, 354, 18), line(50, 40, 50, 330), line(40, 345, 60, 345)],
+  },
+  'inside/leverKnob': {
+    w: 100, h: 100,
+    shapes: [circle(50, 50, 76, filled), curve([[32, 44], [38, 32], [50, 27]])],
+  },
+
+  // ---- shooting
+  'shoot/window': { w: 800, h: 620, shapes: [rect(5, 5, 790, 610), rect(21, 21, 758, 578)] },
+
+  // ---- pickup
+  'pickup/sign': { w: 520, h: 280, shapes: [rect(5, 5, 510, 270), rect(20, 20, 480, 240)] },
+  'pickup/timer': { w: 150, h: 150, shapes: [circle(75, 75, 134)] },
+  'pickup/arrow': { w: 60, h: 100, shapes: [line(30, 6, 30, 88), poly([[12, 66], [30, 92], [48, 66]])] },
+  'pickup/slot': { w: 420, h: 70, shapes: [rect(5, 5, 410, 60, filled), line(40, 46, 380, 46), line(40, 52, 380, 52)] },
+
+  // ---- final strip
+  'final/scissors': {
+    w: 130, h: 90,
+    shapes: [circle(26, 24, 30), circle(26, 66, 30), line(40, 32, 122, 70), line(40, 58, 122, 20)],
+  },
+
+  // ---- shared UI bits
+  'ui/button': { w: 260, h: 90, stretch: true, shapes: [rect(6, 6, 248, 78, filled)] },
+  'ui/round': { w: 90, h: 90, shapes: [circle(45, 45, 78, filled)] },
+  'ui/chevL': { w: 60, h: 90, shapes: [poly([[42, 12], [16, 45], [42, 78]])] },
+  'ui/chevR': { w: 60, h: 90, shapes: [poly([[18, 12], [44, 45], [18, 78]])] },
 };
 
 // ---------------------------------------------------------------- render
 const gen = rough.generator();
-let count = 0;
-for (const [name, { w, h, shapes }] of Object.entries(drawings)) {
-  for (let v = 1; v <= VARIANTS; v++) {
-    const parts = shapes.map(([method, args, style], i) => {
-      const drawable = gen[method](...args, {
-        seed: v * 1000 + i + 1, // different per variant AND per shape
-        roughness: 1.2,
-        bowing: 1.5,
-        strokeWidth: 2.8,
-        stroke: INK,
-        ...style,
-      });
-      return gen.toPaths(drawable)
-        .map((p) => `<path d="${p.d}" stroke="${p.stroke}" stroke-width="${p.strokeWidth}" fill="${p.fill || 'none'}"/>`)
-        .join('');
+
+function renderShapes(shapes, seedBase, base) {
+  return shapes.map(([method, args, style], i) => {
+    const drawable = gen[method](...args, {
+      seed: seedBase + i + 1, // different per variant AND per shape
+      roughness: ROUGHNESS, bowing: BOWING, strokeWidth: 2.8, stroke: INK,
+      ...base, ...style,
     });
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" stroke-linecap="round" stroke-linejoin="round">${parts.join('')}</svg>\n`;
-    const file = join(OUT, `${name}${v}.svg`);
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, svg);
+    return gen.toPaths(drawable)
+      .map((p) => `<path d="${p.d}" stroke="${p.stroke}" stroke-width="${p.strokeWidth}" fill="${p.fill || 'none'}"/>`)
+      .join('');
+  }).join('');
+}
+
+function write(file, text) {
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, text);
+}
+
+let count = 0;
+for (const [name, { w, h, shapes, stretch }] of Object.entries(drawings)) {
+  for (let v = 1; v <= VARIANTS; v++) {
+    const attrs = stretch ? ' preserveAspectRatio="none"' : '';
+    write(join(OUT, `${name}${v}.svg`),
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"${attrs} stroke-linecap="round" stroke-linejoin="round">${renderShapes(shapes, v * 1000)}</svg>\n`);
     count++;
   }
 }
-console.log(`gen-drawings: wrote ${count} SVGs for ${Object.keys(drawings).length} drawings`);
+
+// ---------------------------------------------------------------- starter frames
+// Strip artwork is 1200 x 3600 (a 2"x6" strip). The 4 photo holes below are shared by
+// the starter frames; your own frames can put holes anywhere (see FRAMES.md).
+const SLOTS = [80, 920, 1760, 2600].map((y) => ({ x: 80, y, w: 1040, h: 780 }));
+const frameJson = (id, name, extra) => JSON.stringify(
+  { id, name, size: [1200, 3600], photos: SLOTS, background: '#ffffff', image: null, layer: 'over', ...extra }, null, 2) + '\n';
+
+write(join(PUBLIC, 'frames/index.json'), JSON.stringify(['white', 'black', 'doodle'], null, 2) + '\n');
+write(join(PUBLIC, 'frames/white/frame.json'), frameJson('white', 'Plain white'));
+write(join(PUBLIC, 'frames/black/frame.json'), frameJson('black', 'Plain black', { background: '#111111' }));
+write(join(PUBLIC, 'frames/doodle/frame.json'), frameJson('doodle', 'Doodles', { image: 'frame.svg' }));
+
+// Doodle frame: transparent artwork drawn over the photos (sketchy borders, stars, hearts).
+const thick = { strokeWidth: 8, roughness: 1.4, bowing: 1.2 };
+const doodles = [
+  ...SLOTS.map((s) => rect(s.x - 6, s.y - 6, s.w + 12, s.h + 12)),
+  star(150, 3490, 58), star(1050, 3490, 58), heart(600, 3470, 60),
+  heart(330, 3500, 36), heart(870, 3500, 36), star(470, 3540, 26), star(730, 3540, 26),
+  ...[890, 1730, 2570].flatMap((y) => [circle(300, y, 22), star(600, y, 22), circle(900, y, 22)]),
+  heart(40, 1300, 20), heart(1160, 2200, 20), star(40, 2990, 22), star(1160, 470, 22),
+];
+write(join(PUBLIC, 'frames/doodle/frame.svg'),
+  `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="3600" viewBox="0 0 1200 3600" stroke-linecap="round" stroke-linejoin="round">${renderShapes(doodles, 7000, thick)}</svg>\n`);
+
+// Template you can trace over when drawing your own frame.
+write(join(PUBLIC, 'frames/template.svg'),
+  `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="3600" viewBox="0 0 1200 3600"><rect width="1200" height="3600" fill="#fff" stroke="#999" stroke-width="4"/>${
+    SLOTS.map((s, i) => `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" fill="#e5e5e5" stroke="#e11" stroke-width="4" stroke-dasharray="24 16"/><text x="600" y="${s.y + s.h / 2}" font-family="sans-serif" font-size="80" text-anchor="middle" fill="#888">photo ${i + 1} (make this area transparent)</text>`).join('')
+  }</svg>\n`);
+
+console.log(`gen-drawings: wrote ${count} SVGs for ${Object.keys(drawings).length} drawings, plus starter frames`);

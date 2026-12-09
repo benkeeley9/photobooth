@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Wobble from '../components/Wobble.jsx';
+import { listStrips } from '../lib/storage.js';
+import { stopCamera } from '../lib/camera.js';
 
-// Sample strips shown in the lightbox until you have real ones.
-// (Phase 4 swaps these for your last 5 saved strips.)
+// Sample strips shown in the lightbox until you have taken real ones.
 const SAMPLE_STRIPS = [
   { tilt: -4, lift: 0 }, { tilt: 2, lift: -3 }, { tilt: -2, lift: 2 }, { tilt: 3, lift: -2 }, { tilt: -3, lift: 1 },
 ];
@@ -18,6 +19,19 @@ export default function Outside() {
   // useState: a value React remembers between renders. Changing it re-draws the screen.
   const [opening, setOpening] = useState(false);
   const navigate = useNavigate();
+  const [recent, setRecent] = useState([]);   // image addresses of your last 5 strips
+
+  // useEffect runs once the screen is showing: load the newest strips from the gallery.
+  useEffect(() => {
+    stopCamera();
+    let alive = true, urls = [];
+    listStrips().then((list) => {
+      if (!alive) return;
+      urls = list.slice(0, 5).map((s) => URL.createObjectURL(s.blob));
+      setRecent(urls);
+    }).catch(() => {});
+    return () => { alive = false; urls.forEach((u) => URL.revokeObjectURL(u)); };
+  }, []);
 
   function enter() {
     if (opening) return;
@@ -38,18 +52,24 @@ export default function Outside() {
           </span>
         </div>
 
-        {/* strips inside the lightbox */}
-        <div className="abs flex items-center justify-center" style={{ ...at(130, 308, 320, 184), gap: '2.2cqw' }}>
-          {SAMPLE_STRIPS.map((s, i) => (
-            <div key={i} className="bg-white border border-ink/70 flex flex-col"
-              style={{ width: '3.4cqw', height: '13.6cqw', padding: '0.3cqw', gap: '0.3cqw',
-                       transform: `rotate(${s.tilt}deg) translateY(${s.lift}%)` }}>
-              {[0, 1, 2, 3].map((c) => (
-                <div key={c} className="flex-1" style={{ background: `hsl(0 0% ${34 + ((i * 3 + c * 5) % 4) * 9}%)` }} />
-              ))}
-            </div>
-          ))}
-        </div>
+        {/* lightbox: your latest strips (samples until you have some). Tap to open the gallery. */}
+        <button type="button" onClick={() => navigate('/gallery')} aria-label="Open the gallery of your strips"
+          className="abs flex items-center justify-center" style={{ ...at(130, 308, 320, 184), gap: '2.2cqw' }}>
+          {SAMPLE_STRIPS.map((s, i) => {
+            const tilt = { transform: `rotate(${s.tilt}deg) translateY(${s.lift}%)` };
+            return recent[i] ? (
+              <img key={i} src={recent[i]} alt="" draggable={false}
+                style={{ height: '13.6cqw', boxShadow: '0 0 0 1px rgba(17,17,17,.6)', ...tilt }} />
+            ) : (
+              <div key={i} className="bg-white border border-ink/70 flex flex-col"
+                style={{ width: '3.4cqw', height: '13.6cqw', padding: '0.3cqw', gap: '0.3cqw', ...tilt }}>
+                {[0, 1, 2, 3].map((c) => (
+                  <div key={c} className="flex-1" style={{ background: `hsl(0 0% ${34 + ((i * 3 + c * 5) % 4) * 9}%)` }} />
+                ))}
+              </div>
+            );
+          })}
+        </button>
         <div className="abs text-center" style={at(300, 592, 130, 70)}>
           <span className="boil-text" style={{ fontSize: '3.3cqw' }}>your<br />strips</span>
         </div>
@@ -71,6 +91,12 @@ export default function Outside() {
         <div className="abs text-center" style={at(60, 198, 880, 40)}>
           <span className="boil-text opacity-60" style={{ fontSize: '2.6cqw' }}>4 pics · $0 · no coins needed</span>
         </div>
+
+        <button type="button" onClick={() => navigate('/help')} aria-label="Help" className="abs"
+          style={at(820, 742, 80, 80)}>
+          <Wobble name="ui/round" className="abs inset-0" />
+          <span className="abs boil-text" style={{ inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '5cqw' }}>?</span>
+        </button>
       </div>
     </main>
   );

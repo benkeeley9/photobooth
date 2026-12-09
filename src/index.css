@@ -40,10 +40,28 @@ html[data-boil="2"] .wobble > img:nth-child(3) { opacity: 1; }
 
 /* Handwritten text jitters a hair on the same beat, so it boils with the lines. */
 .boil-text { display: inline-block; font-family: var(--font-hand); line-height: 1; }
-html[data-boil="1"] .boil-text { transform: translate(0.03em, -0.02em) rotate(-0.5deg); }
-html[data-boil="2"] .boil-text { transform: translate(-0.02em, 0.03em) rotate(0.45deg); }
+html[data-boil="1"] .boil-text { transform: translate(0.012em, -0.01em) rotate(-0.2deg); }
+html[data-boil="2"] .boil-text { transform: translate(-0.01em, 0.012em) rotate(0.18deg); }
 
 /* A scene is a fixed-aspect stage. cqw units below mean "% of the stage width",
    so text and overlays scale with the drawing on any screen size. */
 .stage { position: relative; container-type: inline-size; }
 .stage > .abs, .abs { position: absolute; }
+
+/* Camera flash: a white sheet that blinks over the preview when a photo is taken. */
+@keyframes flash { 0% { opacity: 0; } 50% { opacity: 0.9; } 100% { opacity: 0; } }
+.flash { animation: flash 300ms ease-out both; }
+
+/* Countdown numbers pop in. */
+@keyframes pop { 0% { transform: scale(0.6); opacity: 0; } 30% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+.pop { animation: pop 320ms ease-out both; }
+
+/* Screens that are plain pages (final strip, gallery, help) size their text from this. */
+.page { font-size: clamp(18px, 3.1vmin, 34px); }
+
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--color-go); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .flash, .pop { animation-duration: 1ms; }
+}

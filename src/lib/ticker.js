@@ -1,7 +1,7 @@
 // One shared clock for the whole app. Every 160 ms it bumps <html data-boil> through
 // 0 -> 1 -> 2 -> 0. CSS (see index.css) reacts to that attribute, so React never has
 // to re-render for the wobble, and every drawing changes on the same beat.
-export const BOIL_MS = 160;
+export const BOIL_MS = 190; // a touch slower than the plan's 160 ms, for a calmer boil
 
 export function startTicker() {
   const root = document.documentElement;
