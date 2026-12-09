@@ -1,0 +1,77 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import Wobble from '../components/Wobble.jsx';
+
+// Sample strips shown in the lightbox until you have real ones.
+// (Phase 4 swaps these for your last 5 saved strips.)
+const SAMPLE_STRIPS = [
+  { tilt: -4, lift: 0 }, { tilt: 2, lift: -3 }, { tilt: -2, lift: 2 }, { tilt: 3, lift: -2 }, { tilt: -3, lift: 1 },
+];
+
+// Turns drawing coordinates (the booth SVG is 1000 x 900 units) into % positions,
+// so HTML overlays sit exactly on top of the drawing at any screen size.
+const at = (x, y, w, h) => ({
+  left: `${x / 10}%`, top: `${y / 9}%`, width: `${w / 10}%`, height: `${h / 9}%`,
+});
+
+export default function Outside() {
+  // useState: a value React remembers between renders. Changing it re-draws the screen.
+  const [opening, setOpening] = useState(false);
+  const navigate = useNavigate();
+
+  function enter() {
+    if (opening) return;
+    setOpening(true);                          // starts the curtain sliding (CSS transition below)
+    setTimeout(() => navigate('/booth'), 380); // then walk in
+  }
+
+  return (
+    <main className="h-full flex items-center justify-center overflow-hidden">
+      {/* The stage keeps the booth's 10:9 shape and fits inside any screen, either orientation */}
+      <div className="stage" style={{ width: 'min(96vw, calc(94dvh * 10 / 9))', aspectRatio: '10 / 9' }}>
+        <Wobble name="outside/booth" className="abs inset-0" />
+
+        {/* sign lettering */}
+        <div className="abs flex items-center justify-center" style={at(76, 46, 608, 98)}>
+          <span className="font-sign font-light" style={{ fontSize: '6.7cqw', letterSpacing: '0.08em', paddingTop: '0.12em' }}>
+            PHOTOBOOTH
+          </span>
+        </div>
+
+        {/* strips inside the lightbox */}
+        <div className="abs flex items-center justify-center" style={{ ...at(130, 308, 320, 184), gap: '2.2cqw' }}>
+          {SAMPLE_STRIPS.map((s, i) => (
+            <div key={i} className="bg-white border border-ink/70 flex flex-col"
+              style={{ width: '3.4cqw', height: '13.6cqw', padding: '0.3cqw', gap: '0.3cqw',
+                       transform: `rotate(${s.tilt}deg) translateY(${s.lift}%)` }}>
+              {[0, 1, 2, 3].map((c) => (
+                <div key={c} className="flex-1" style={{ background: `hsl(0 0% ${34 + ((i * 3 + c * 5) % 4) * 9}%)` }} />
+              ))}
+            </div>
+          ))}
+        </div>
+        <div className="abs text-center" style={at(300, 592, 130, 70)}>
+          <span className="boil-text" style={{ fontSize: '3.3cqw' }}>your<br />strips</span>
+        </div>
+
+        {/* curtain: slides left and squeezes when entering */}
+        <Wobble name="outside/curtain" className="abs"
+          style={{ ...at(528, 242, 244, 404), transformOrigin: 'left center',
+                   transition: 'transform 360ms cubic-bezier(.5,0,.2,1)',
+                   transform: opening ? 'scaleX(0.28)' : 'none' }} />
+
+        {/* enter button: a real <button> so it works with touch and keyboard */}
+        <button type="button" onClick={enter} aria-label="Enter the photobooth"
+          className="abs cursor-pointer active:scale-95 transition-transform"
+          style={{ ...at(548, 405, 204, 94), opacity: opening ? 0 : 1, transitionDuration: '150ms' }}>
+          <Wobble name="outside/enter" className="abs inset-0" />
+          <span className="abs boil-text" style={{ left: '10%', top: '27%', fontSize: '4.6cqw' }}>enter</span>
+        </button>
+
+        <div className="abs text-center" style={at(60, 198, 880, 40)}>
+          <span className="boil-text opacity-60" style={{ fontSize: '2.6cqw' }}>4 pics · $0 · no coins needed</span>
+        </div>
+      </div>
+    </main>
+  );
+}

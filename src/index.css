@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@import "@fontsource/gaegu/latin-400.css";
+@import "@fontsource/gaegu/latin-700.css";
+@import "@fontsource/josefin-sans/latin-300.css";
+@import "@fontsource/inter/latin-400.css";
+
+/* Tailwind v4 theme tokens: these become classes like bg-paper, text-ink, font-hand */
+@theme {
+  --color-paper: #f6f6f6;
+  --color-ink: #111111;
+  --color-go: #22c55e;
+  --font-hand: "Gaegu", "Comic Sans MS", cursive;
+  --font-sign: "Josefin Sans", "Century Gothic", sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  overscroll-behavior: none;            /* no rubber-band scrolling on iPad */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none;
+  touch-action: manipulation;           /* no double-tap zoom */
+}
+
+/* ---- Line boil ------------------------------------------------------------
+   src/lib/ticker.js sets <html data-boil="0|1|2"> every 160 ms.
+   A .wobble holds 3 stacked images; only the one matching data-boil is visible. */
+.wobble { position: relative; display: block; }
+.wobble > img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  opacity: 0; pointer-events: none; -webkit-user-drag: none;
+}
+html[data-boil="0"] .wobble > img:nth-child(1),
+html[data-boil="1"] .wobble > img:nth-child(2),
+html[data-boil="2"] .wobble > img:nth-child(3) { opacity: 1; }
+
+/* Handwritten text jitters a hair on the same beat, so it boils with the lines. */
+.boil-text { display: inline-block; font-family: var(--font-hand); line-height: 1; }
+html[data-boil="1"] .boil-text { transform: translate(0.03em, -0.02em) rotate(-0.5deg); }
+html[data-boil="2"] .boil-text { transform: translate(-0.02em, 0.03em) rotate(0.45deg); }
+
+/* A scene is a fixed-aspect stage. cqw units below mean "% of the stage width",
+   so text and overlays scale with the drawing on any screen size. */
+.stage { position: relative; container-type: inline-size; }
+.stage > .abs, .abs { position: absolute; }
