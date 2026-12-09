@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import Wobble from '../components/Wobble.jsx';
 import DoodleButton from '../components/DoodleButton.jsx';
-import { getStrip, deleteStrip } from '../lib/storage.js';
+import { getStrip, deleteStrip, updateStrip } from '../lib/storage.js';
+import { composeStrip, photosFromStrip } from '../lib/compose.js';
+import { useFrames } from '../lib/frames.js';
 import { shareStrip } from '../lib/share.js';
 import { stopCamera } from '../lib/camera.js';
 import { useIdle } from '../lib/useIdle.js';
@@ -17,16 +19,23 @@ export default function Final() {
   const [url, setUrl] = useState(null);
   const [note, setNote] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const frames = useFrames();
+  const [busy, setBusy] = useState(false);
+  const photos = useRef(null);  // the 4 photos cut out of this strip (useRef: remembered, but changing it does not re-draw)
+  const urlRef = useRef(null);
+  const saving = useRef(Promise.resolve());
+  // The picture's temporary address is thrown away when we leave this screen.
+  useEffect(() => () => { if (urlRef.current) URL.revokeObjectURL(urlRef.current); }, []);
 
   useEffect(() => {
     stopCamera();
-    let alive = true, made = null;
+    let alive = true;
     getStrip(id).then((rec) => {
       if (!alive) return;
       setStrip(rec || null);
-      if (rec) { made = URL.createObjectURL(rec.blob); setUrl(made); }
+      if (rec) { urlRef.current = URL.createObjectURL(rec.blob); setUrl(urlRef.current); }
     }).catch(() => alive && setStrip(null));
-    return () => { alive = false; if (made) URL.revokeObjectURL(made); };
+    return () => { alive = false; };
   }, [id]);
 
   useIdle(90_000, () => navigate('/'));
@@ -34,6 +43,30 @@ export default function Final() {
   const share = async () => {
     const result = await shareStrip(strip.blob, strip.createdAt);
     setNote(result === 'downloaded' ? 'downloaded to Files' : result === 'shared' ? 'sent!' : '');
+  };
+  // Put the same 4 photos into the next (or previous) frame and save over the old strip.
+  const count = frames?.length || 0;
+  const frameAt = count ? Math.max(0, frames.findIndex((f) => f.id === strip?.frameId)) : 0;
+  const changeFrame = async (step) => {
+    if (busy || count < 2 || !strip) return;
+    setBusy(true);
+    try {
+      if (!photos.current) {
+        // The first time, cut the photos out using the holes of the frame it was made with.
+        const made = frames.find((f) => f.id === strip.frameId) || frames[0];
+        photos.current = await photosFromStrip(strip.blob, made.photos, made.size);
+      }
+      const next = frames[(frameAt + step + count) % count];
+      // 'color' here means "leave the photos as they are": a black and white strip stays black and white.
+      const blob = await composeStrip(next, photos.current, 'color');
+      // Show the new strip straight away, then save it in the background. Saves are
+      // chained one after another so a quick double tap cannot store them out of order.
+      if (urlRef.current) URL.revokeObjectURL(urlRef.current);
+      urlRef.current = URL.createObjectURL(blob);
+      setUrl(urlRef.current); setStrip({ ...strip, blob, frameId: next.id }); setNote('');
+      saving.current = saving.current.then(() => updateStrip(id, { blob, frameId: next.id })).catch((err) => console.error(err));
+    } catch (err) { console.error(err); setNote('could not change the frame'); }
+    setBusy(false);
   };
   const remove = async () => {
     if (!confirmDelete) { setConfirmDelete(true); return; }
@@ -63,6 +96,18 @@ export default function Final() {
         <span className="boil-text" style={{ fontSize: '1.7em' }}>here's your strip!</span>
         <span className="boil-text opacity-70">saved to the gallery ✓</span>
         <DoodleButton onClick={() => navigate('/')} style={{ fontSize: '1.25em' }}>exit booth</DoodleButton>
+        {/* change the frame of this strip, any time */}
+        {count > 1 && (
+          <div className="flex items-center" style={{ gap: '0.6em', opacity: busy ? 0.5 : 1 }}>
+            <button type="button" aria-label="Previous frame" onClick={() => changeFrame(-1)} disabled={busy} style={{ position: 'relative', width: '1.8em', height: '2.7em' }}>
+              <Wobble name="ui/chevL" style={{ position: 'absolute', inset: 0 }} />
+            </button>
+            <span className="boil-text text-center" style={{ minWidth: '9.5em' }}>frame: {frames[frameAt].name.toLowerCase()}</span>
+            <button type="button" aria-label="Next frame" onClick={() => changeFrame(1)} disabled={busy} style={{ position: 'relative', width: '1.8em', height: '2.7em' }}>
+              <Wobble name="ui/chevR" style={{ position: 'absolute', inset: 0 }} />
+            </button>
+          </div>
+        )}
         <DoodleButton onClick={share}>share</DoodleButton>
         <span className="boil-text opacity-70" style={{ fontSize: '0.85em', minHeight: '1em' }}>{note}</span>
         {fresh && (

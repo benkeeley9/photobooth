@@ -49,7 +49,7 @@ Tip: make each photo box a few pixels **bigger** than the hole in your artwork, 
 Add the folder name to `public/frames/index.json`. The order there is the order of the ‹ › arrows:
 
 ```json
-["white", "black", "doodle", "christmas", "my-frame"]
+["white", "black", "doodle", "candy-cane", "stripes", "ornaments", "trees", "gift-wrap", "snowy-night", "plaid", "string-lights", "my-frame"]
 ```
 
 Note: `npm run gen` rewrites `index.json`, the three starter frames and `template.svg`. To keep your

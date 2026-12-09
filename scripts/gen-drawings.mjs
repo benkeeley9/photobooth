@@ -7,6 +7,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { xmasDrawings } from './xmas-drawings.mjs';
+import { xmasFrames, XMAS_SLOTS } from './xmas-frames.mjs';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const OUT = join(PUBLIC, 'drawings');
@@ -214,7 +215,7 @@ const SLOTS = [80, 920, 1760, 2600].map((y) => ({ x: 80, y, w: 1040, h: 780 }));
 const frameJson = (id, name, extra) => JSON.stringify(
   { id, name, size: [1200, 3600], photos: SLOTS, background: '#ffffff', image: null, layer: 'over', ...extra }, null, 2) + '\n';
 
-write(join(PUBLIC, 'frames/index.json'), JSON.stringify(['white', 'black', 'doodle', 'christmas'], null, 2) + '\n');
+write(join(PUBLIC, 'frames/index.json'), JSON.stringify(['white', 'black', 'doodle', ...xmasFrames.map((f) => f.id)], null, 2) + '\n');
 write(join(PUBLIC, 'frames/white/frame.json'), frameJson('white', 'Plain white'));
 write(join(PUBLIC, 'frames/black/frame.json'), frameJson('black', 'Plain black', { background: '#111111' }));
 write(join(PUBLIC, 'frames/doodle/frame.json'), frameJson('doodle', 'Doodles', { image: 'frame.svg' }));
@@ -231,20 +232,11 @@ const doodles = [
 write(join(PUBLIC, 'frames/doodle/frame.svg'),
   `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="3600" viewBox="0 0 1200 3600" stroke-linecap="round" stroke-linejoin="round">${renderShapes(doodles, 7000, thick)}</svg>\n`);
 
-// Christmas frame: red and green doodles drawn over the photos.
-const RED = { stroke: '#b3261e' }, GREEN = { stroke: '#1f7a3d' }, GOLD = { stroke: '#c9971a' };
-const miniTree = (cx, cy, s, o) => poly([[cx, cy - s], [cx - s * 0.7, cy + s * 0.5], [cx + s * 0.7, cy + s * 0.5], [cx, cy - s]], o);
-const flake = (cx, cy, r, o) => [line(cx, cy - r, cx, cy + r, o), line(cx - r * 0.87, cy - r / 2, cx + r * 0.87, cy + r / 2, o), line(cx - r * 0.87, cy + r / 2, cx + r * 0.87, cy - r / 2, o)];
-const xmasDoodles = [
-  ...SLOTS.map((s, i) => rect(s.x - 6, s.y - 6, s.w + 12, s.h + 12, i % 2 ? GREEN : RED)),
-  miniTree(160, 3490, 70, GREEN), miniTree(1040, 3490, 70, GREEN), star(600, 3480, 62, GOLD),
-  ...flake(360, 3490, 40, RED), ...flake(840, 3490, 40, RED),
-  ...[890, 1730, 2570].flatMap((y, i) => [star(300, y, 22, GOLD), miniTree(600, y + 4, 24, GREEN), star(900, y, 22, GOLD), circle(450, y, 20, i % 2 ? GREEN : RED), circle(750, y, 20, i % 2 ? RED : GREEN)]),
-  ...flake(40, 1300, 22, GREEN), ...flake(1160, 2200, 22, GREEN), ...flake(40, 2990, 22, RED), ...flake(1160, 470, 22, RED),
-];
-write(join(PUBLIC, 'frames/christmas/frame.json'), frameJson('christmas', 'Christmas', { image: 'frame.svg' }));
-write(join(PUBLIC, 'frames/christmas/frame.svg'),
-  `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="3600" viewBox="0 0 1200 3600" stroke-linecap="round" stroke-linejoin="round">${renderShapes(xmasDoodles, 9000, thick)}</svg>\n`);
+// Christmas frames: full sheets of patterned paper that go UNDER the photos (see xmas-frames.mjs).
+for (const f of xmasFrames) {
+  write(join(PUBLIC, `frames/${f.id}/frame.json`), frameJson(f.id, f.name, { photos: XMAS_SLOTS, image: 'frame.svg', layer: 'under' }));
+  write(join(PUBLIC, `frames/${f.id}/frame.svg`), f.svg);
+}
 
 // Template you can trace over when drawing your own frame.
 write(join(PUBLIC, 'frames/template.svg'),

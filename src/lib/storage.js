@@ -18,6 +18,15 @@ export async function saveStrip({ blob, frameId, mode }) {
 export const getStrip = (id) => get(id, store);
 export const deleteStrip = (id) => del(id, store);
 
+// Replace parts of a saved strip (used when its frame is changed afterwards).
+export async function updateStrip(id, patch) {
+  const old = await get(id, store);
+  if (!old) return null;
+  const next = { ...old, ...patch };
+  await set(id, next, store);
+  return next;
+}
+
 // Newest first.
 export async function listStrips() {
   const all = await entries(store);

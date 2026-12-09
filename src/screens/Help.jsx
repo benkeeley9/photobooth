@@ -12,7 +12,7 @@ const QA = [
   ['How do I get my strip on my phone?',
    'Press "share" on the strip screen. From there you can AirDrop it, text it, or choose "Save Image" to put it in Photos. You can also press and hold the strip and choose "Save to Photos".'],
   ['Can I change the frame?',
-   'Yes. Inside the booth, use the arrows next to the sample strip to flip through the frames before you pull the lever.'],
+   'Yes. Inside the booth, use the arrows next to the sample strip to flip through the frames before you pull the lever. You can also change it afterwards: open any strip from the gallery and use the arrows next to "frame".'],
   ['Colour or black and white?',
    'Flip the switch inside the booth before you pull the lever. Each strip can be different.'],
   ['Where do I look?',
