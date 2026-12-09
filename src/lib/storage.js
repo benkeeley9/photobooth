@@ -33,10 +33,6 @@ export async function listStrips() {
   return all.map(([, v]) => v).sort((a, b) => b.createdAt - a.createdAt);
 }
 
-export async function storageEstimate() {
-  try { return await navigator.storage.estimate(); } catch { return null; }
-}
-
 // Compose + save, exactly once per set of shots, even if the Pickup screen is
 // rendered twice (React does that on purpose in development).
 const jobs = new WeakMap();

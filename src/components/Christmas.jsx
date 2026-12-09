@@ -66,7 +66,7 @@ export function ChristmasFront({ at }) {
   return (
     <>
       <Wobble name="xmas/tree" className="abs" style={at(951, 560, 198, 301)} />
-      <Wobble name="xmas/snowman" className="abs" style={at(-55, 570, 190, 290)} />
+      <Wobble name="xmas/snowman" className="abs" style={at(-55, 596, 190, 290)} />
     </>
   );
 }

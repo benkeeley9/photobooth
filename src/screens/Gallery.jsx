@@ -1,15 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DoodleButton from '../components/DoodleButton.jsx';
-import { listStrips, storageEstimate } from '../lib/storage.js';
+import { listStrips } from '../lib/storage.js';
 import { stopCamera } from '../lib/camera.js';
-
-const mb = (bytes) => `${(bytes / 1024 / 1024).toFixed(bytes > 50 * 1024 * 1024 ? 0 : 1)} MB`;
 
 export default function Gallery() {
   const navigate = useNavigate();
   const [strips, setStrips] = useState(null); // null = loading
-  const [space, setSpace] = useState(null);
 
   useEffect(() => {
     stopCamera();
@@ -20,7 +17,6 @@ export default function Gallery() {
       urls = withUrls.map((s) => s.url);
       setStrips(withUrls);
     }).catch(() => alive && setStrips([]));
-    storageEstimate().then((e) => alive && setSpace(e));
     // free the temporary image addresses when leaving the screen
     return () => { alive = false; urls.forEach((u) => URL.revokeObjectURL(u)); };
   }, []);
@@ -31,8 +27,7 @@ export default function Gallery() {
         <DoodleButton onClick={() => navigate('/')}>← booth</DoodleButton>
         <span className="font-sign font-light" style={{ fontSize: '2em', letterSpacing: '0.12em' }}>GALLERY</span>
         <span className="boil-text opacity-70" style={{ fontSize: '0.85em', textAlign: 'right' }}>
-          {strips ? `${strips.length} strip${strips.length === 1 ? '' : 's'} on this device` : ''}
-          {space?.usage != null && <><br />using {mb(space.usage)}{space.quota ? ` of ${mb(space.quota)}` : ''}</>}
+          {strips ? `${strips.length} strip${strips.length === 1 ? '' : 's'}` : ''}
         </span>
       </div>
 

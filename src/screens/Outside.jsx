@@ -76,9 +76,10 @@ export default function Outside() {
             );
           })}
         </button>
-        <div className="abs text-center" style={at(326, 590, 110, 70)}>
-          <span className="boil-text" style={{ fontSize: '3cqw' }}>your<br />strips</span>
-        </div>
+        {/* the label under the lightbox is a second way into the gallery */}
+        <button type="button" onClick={() => navigate('/gallery')} className="abs text-center" style={at(326, 590, 110, 70)}>
+          <span className="boil-text" style={{ fontSize: '3cqw' }}>view<br />strips</span>
+        </button>
 
         {/* curtain: slides left and squeezes when entering */}
         <Wobble name="outside/curtain" className="abs"

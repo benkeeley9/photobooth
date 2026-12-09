@@ -215,23 +215,9 @@ const SLOTS = [80, 920, 1760, 2600].map((y) => ({ x: 80, y, w: 1040, h: 780 }));
 const frameJson = (id, name, extra) => JSON.stringify(
   { id, name, size: [1200, 3600], photos: SLOTS, background: '#ffffff', image: null, layer: 'over', ...extra }, null, 2) + '\n';
 
-write(join(PUBLIC, 'frames/index.json'), JSON.stringify(['white', 'black', 'doodle', ...xmasFrames.map((f) => f.id)], null, 2) + '\n');
+write(join(PUBLIC, 'frames/index.json'), JSON.stringify(['white', 'black', ...xmasFrames.map((f) => f.id)], null, 2) + '\n');
 write(join(PUBLIC, 'frames/white/frame.json'), frameJson('white', 'Plain white'));
 write(join(PUBLIC, 'frames/black/frame.json'), frameJson('black', 'Plain black', { background: '#111111' }));
-write(join(PUBLIC, 'frames/doodle/frame.json'), frameJson('doodle', 'Doodles', { image: 'frame.svg' }));
-
-// Doodle frame: transparent artwork drawn over the photos (sketchy borders, stars, hearts).
-const thick = { strokeWidth: 8, roughness: 1.4, bowing: 1.2 };
-const doodles = [
-  ...SLOTS.map((s) => rect(s.x - 6, s.y - 6, s.w + 12, s.h + 12)),
-  star(150, 3490, 58), star(1050, 3490, 58), heart(600, 3470, 60),
-  heart(330, 3500, 36), heart(870, 3500, 36), star(470, 3540, 26), star(730, 3540, 26),
-  ...[890, 1730, 2570].flatMap((y) => [circle(300, y, 22), star(600, y, 22), circle(900, y, 22)]),
-  heart(40, 1300, 20), heart(1160, 2200, 20), star(40, 2990, 22), star(1160, 470, 22),
-];
-write(join(PUBLIC, 'frames/doodle/frame.svg'),
-  `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="3600" viewBox="0 0 1200 3600" stroke-linecap="round" stroke-linejoin="round">${renderShapes(doodles, 7000, thick)}</svg>\n`);
-
 // Christmas frames: full sheets of patterned paper that go UNDER the photos (see xmas-frames.mjs).
 for (const f of xmasFrames) {
   write(join(PUBLIC, `frames/${f.id}/frame.json`), frameJson(f.id, f.name, { photos: XMAS_SLOTS, image: 'frame.svg', layer: 'under' }));

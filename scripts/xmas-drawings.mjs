@@ -55,11 +55,14 @@ function cat(v, festive) {
     }
     tie += k.C(100, 121, 14, { ...solid(RED), strokeWidth: 3, roughness: 0.5 });
     s += g('translate(100 121) scale(0.78) translate(-100 -121)', tie);
-    // santa hat: red cone flopping to the right, white fur brim and pom-pom
-    const cone = 'M 62 36 C 66 0 92 -34 122 -30 C 146 -26 162 -8 167 14 C 156 4 146 2 138 32 Z';
-    s += `<path d="${cone}" fill="${RED}"/>` + k.F(cone, '#b5302a', 6) + k.P(cone);
-    s += k.P('M 55 30 C 82 43 118 43 145 26 L 148 41 C 120 57 82 57 54 45 Z', solid(SNOW));
-    s += k.C(168, 18, 22, solid(SNOW));
+    // santa hat, worn crooked: it hangs off the right ear and tips sideways, so the left
+    // ear pokes out. Drawn upright around (0, 0) first, then tilted into place. The red
+    // cone starts exactly along the top of the white fur band so the two line up.
+    const cone = 'M -33 -5 C -30 -42 -8 -70 14 -68 C 34 -66 50 -50 55 -28 C 46 -38 38 -36 33 -5 Z';
+    const hat = `<path d="${cone}" fill="${RED}"/>` + k.F(cone, '#b5302a', 6) + k.P(cone)
+      + k.P('M -38 -8 C -20 -13 20 -13 38 -8 L 40 7 C 20 13 -20 13 -40 7 Z', solid(SNOW))
+      + k.C(57, -24, 21, solid(SNOW));
+    s += g('translate(127 45) rotate(21)', hat);
   }
   return s;
 }
@@ -120,7 +123,7 @@ function stockings(v) {
       + k.P('M 6 4 C 20 0 34 0 46 4 L 46 18 C 32 22 20 22 6 18 Z', solid(SNOW)));
   };
   return k.P('M 86 548 C 136 566 196 566 248 548', thin)
-    + sock(90, 556, RED, -5, 1) + sock(149, 564, GREEN, 3, 0.68) + sock(196, 556, RED, 6, 1);   // the little green one is the cat's
+    + sock(90, 556, RED, -5, 1) + sock(152, 565, GREEN, 3, 0.56) + sock(196, 556, RED, 6, 1);   // the little green one is the cat's
 }
 
 function snowman(v) {
