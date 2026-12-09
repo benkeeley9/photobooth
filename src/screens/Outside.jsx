@@ -53,8 +53,8 @@ export default function Outside() {
 
         {/* sign lettering */}
         <div className="abs flex items-center justify-center" style={at(76, 46, 608, 98)}>
-          <span className="font-sign font-light" style={{ fontSize: '6.7cqw', letterSpacing: '0.08em', paddingTop: '0.12em', color: xmas ? '#7a1414' : undefined }}>
-            PHOTOBOOTH
+          <span className="font-sign font-light" style={{ fontSize: '4.25cqw', letterSpacing: '0.07em', paddingTop: '0.12em', whiteSpace: 'nowrap', color: xmas ? '#7a1414' : undefined }}>
+            STICK&rsquo;S PHOTOBOOTH
           </span>
         </div>
 

@@ -6,12 +6,12 @@ import rough from 'roughjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { xmasDrawings } from './xmas-drawings.mjs';
+import { xmasDrawings, painted, PAINT_INK, BRUSH } from './xmas-drawings.mjs';
 import { xmasFrames, XMAS_SLOTS } from './xmas-frames.mjs';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const OUT = join(PUBLIC, 'drawings');
-const INK = '#111';
+const INK = PAINT_INK;   // soft dark grey-blue, like paint
 const PAPER = '#f6f6f6';
 const VARIANTS = 3;
 
@@ -175,7 +175,7 @@ function renderShapes(shapes, seedBase, base) {
   return shapes.map(([method, args, style], i) => {
     const drawable = gen[method](...args, {
       seed: seedBase + i + 1, // different per variant AND per shape
-      roughness: ROUGHNESS, bowing: BOWING, strokeWidth: 2.8, stroke: INK,
+      roughness: ROUGHNESS, bowing: BOWING, strokeWidth: 2.8 * BRUSH, stroke: INK, disableMultiStroke: true,
       ...base, ...style,
     });
     return gen.toPaths(drawable)
@@ -194,16 +194,16 @@ for (const [name, { w, h, shapes, stretch }] of Object.entries(drawings)) {
   for (let v = 1; v <= VARIANTS; v++) {
     const attrs = stretch ? ' preserveAspectRatio="none"' : '';
     write(join(OUT, `${name}${v}.svg`),
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"${attrs} stroke-linecap="round" stroke-linejoin="round">${renderShapes(shapes, v * 1000)}</svg>\n`);
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"${attrs} stroke-linecap="round" stroke-linejoin="round">${painted(renderShapes(shapes, v * 1000), [0, 0, w, h])}</svg>\n`);
     count++;
   }
 }
 
 // The colourful doodles (cat, Christmas decorations) come from xmas-drawings.mjs.
-for (const [name, { box, draw }] of Object.entries(xmasDrawings)) {
+for (const [name, { box, k, draw }] of Object.entries(xmasDrawings)) {
   for (let v = 1; v <= VARIANTS; v++) {
     write(join(OUT, `${name}${v}.svg`),
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(' ')}" stroke-linecap="round" stroke-linejoin="round">${draw(v)}</svg>\n`);
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(' ')}" stroke-linecap="round" stroke-linejoin="round">${painted(draw(v), box, k)}</svg>\n`);
     count++;
   }
 }
@@ -221,7 +221,7 @@ write(join(PUBLIC, 'frames/black/frame.json'), frameJson('black', 'Plain black',
 write(join(PUBLIC, 'frames/doodle/frame.json'), frameJson('doodle', 'Doodles', { image: 'frame.svg' }));
 
 // Doodle frame: transparent artwork drawn over the photos (sketchy borders, stars, hearts).
-const thick = { strokeWidth: 8, roughness: 1.4, bowing: 1.2 };
+const thick = { strokeWidth: 8, roughness: 1.4, bowing: 1.2, stroke: '#111', disableMultiStroke: false }; // strip frames keep their pen look
 const doodles = [
   ...SLOTS.map((s) => rect(s.x - 6, s.y - 6, s.w + 12, s.h + 12)),
   star(150, 3490, 58), star(1050, 3490, 58), heart(600, 3470, 60),
