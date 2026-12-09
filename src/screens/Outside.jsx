@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Wobble from '../components/Wobble.jsx';
 import Cat from '../components/Cat.jsx';
-import { Snowfall, BackgroundFlakes, ChristmasWashes, ChristmasDecor } from '../components/Christmas.jsx';
+import { Snowfall, ChristmasBack, ChristmasDecor, ChristmasFront } from '../components/Christmas.jsx';
 import { listStrips } from '../lib/storage.js';
 import { stopCamera } from '../lib/camera.js';
 import { useBooth, setBooth } from '../state/booth.js';
@@ -51,10 +51,9 @@ export default function Outside() {
 
   return (
     <main className="h-full flex items-center justify-center overflow-hidden">
-      {xmas && <BackgroundFlakes />}
       {/* The stage keeps the booth's 10:9 shape and fits inside any screen, either orientation */}
-      <div className="stage" style={{ width: 'min(96vw, calc(94dvh * 10 / 9))', aspectRatio: '10 / 9' }}>
-        {xmas && <ChristmasWashes at={at} />}
+      <div className="stage" style={{ width: xmas ? 'min(84vw, calc(90dvh * 10 / 9))' : 'min(96vw, calc(94dvh * 10 / 9))', aspectRatio: '10 / 9' }}>
+        {xmas && <ChristmasBack at={at} />}
         <Wobble name="outside/booth" className="abs inset-0" />
 
         {/* sign lettering */}
@@ -107,7 +106,8 @@ export default function Outside() {
         )}
 
         {/* the cat sits on the roof, right of the sign */}
-        <Cat hat={xmas} style={at(762, 74, 150, 125)} />
+        <Cat festive={xmas} style={at(750, 38, 140, 157)} />
+        {xmas && <ChristmasFront at={at} />}
 
         <button type="button" onClick={() => navigate('/help')} aria-label="Help" className="abs" style={at(128, 752, 78, 78)}>
           <Wobble name="ui/round" className="abs inset-0" />
@@ -115,7 +115,7 @@ export default function Outside() {
         </button>
 
         <button type="button" onClick={() => setBooth({ theme: nextTheme })} className="abs boil-text underline opacity-70"
-          style={{ ...at(60, 858, 320, 40), fontSize: '2.6cqw', textAlign: 'left' }}>
+          style={{ ...at(xmas ? 150 : 60, 862, 320, 36), fontSize: '2.6cqw', textAlign: 'left' }}>
           theme: {theme} · change
         </button>
       </div>

@@ -67,18 +67,26 @@ button:focus-visible { outline: 3px solid var(--color-go); outline-offset: 3px; 
 }
 
 /* ---- Christmas theme ---- */
-/* Falling snow: each flake drifts from above the screen to below it, forever. */
-@keyframes snowfall {
-  from { transform: translate3d(0, -12vh, 0) rotate(0deg); }
-  to   { transform: translate3d(var(--drift, 0), 112vh, 0) rotate(var(--spin, 200deg)); }
+/* Falling snow. The outer <span> carries a flake steadily down the screen; the <img>
+   inside sways side to side and slowly turns. Two simple motions add up to a gentle drift. */
+@keyframes snowfall { from { transform: translate3d(0, -8vh, 0); } to { transform: translate3d(0, 108vh, 0); } }
+@keyframes snowsway {
+  from { transform: translateX(calc(var(--sway) * -1)) rotate(calc(var(--turn) * -1)); }
+  to   { transform: translateX(var(--sway)) rotate(var(--turn)); }
 }
 .snow { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 30; }
-.snow img { position: absolute; top: 0; animation: snowfall linear infinite; will-change: transform; }
+.snow > span { position: absolute; top: 0; animation: snowfall linear infinite; will-change: transform; }
+.snow img { display: block; animation: snowsway ease-in-out infinite alternate; }
+
+/* Light bulbs: the glow breathes slowly, it never blinks or changes colour. */
+@keyframes bulbglow { from { opacity: 0.5; transform: scale(0.9); } to { opacity: 0.95; transform: scale(1.08); } }
+.bulb-glow { border-radius: 50%; pointer-events: none; animation: bulbglow ease-in-out infinite alternate; }
 
 /* Speech bubble pops up and fades. */
 @keyframes bubble { 0% { transform: scale(0.5); opacity: 0; } 15% { transform: scale(1.08); opacity: 1; } 25% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
 .bubble { animation: bubble 1500ms ease-out both; transform-origin: bottom right; }
 
 @media (prefers-reduced-motion: reduce) {
-  .snow img { animation: none; top: var(--rest, 40%); }
+  .snow > span { animation: none; top: var(--rest, 40%); }
+  .snow img, .bulb-glow { animation: none; }
 }

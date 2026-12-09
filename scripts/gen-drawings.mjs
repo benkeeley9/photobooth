@@ -6,6 +6,7 @@ import rough from 'roughjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { xmasDrawings } from './xmas-drawings.mjs';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const OUT = join(PUBLIC, 'drawings');
@@ -147,67 +148,6 @@ const drawings = {
     shapes: [circle(26, 24, 30), circle(26, 66, 30), line(40, 32, 122, 70), line(40, 58, 122, 20)],
   },
 
-  // ---- the booth cat (sits on the roof in every theme)
-  'outside/cat': {
-    w: 150, h: 125,
-    shapes: [
-      curve([[104, 108], [126, 114], [138, 98], [130, 80]]),                      // tail
-      path('M 50 118 C 30 118 28 72 55 60 C 80 50 108 62 108 90 C 110 108 104 118 92 118 Z', filled), // body
-      line(64, 94, 64, 117), line(84, 94, 84, 117),                               // front legs
-      circle(75, 42, 50, filled),                                                 // head
-      poly([[56, 28], [57, 5], [72, 19]]), poly([[78, 19], [93, 5], [94, 28]]),   // ears
-      circle(66, 40, 5), circle(84, 40, 5),                                       // eyes
-      poly([[72, 48], [78, 48], [75, 52], [72, 48]]),                             // nose
-      line(60, 48, 40, 44), line(60, 52, 40, 55), line(90, 48, 110, 44), line(90, 52, 110, 55), // whiskers
-    ],
-  },
-
-  // ---- christmas theme
-  'xmas/wire': {
-    w: 880, h: 60,
-    shapes: [curve(Array.from({ length: 23 }, (_, i) => [i * 40, i % 2 === 0 ? 8 : 26]))],
-  },
-  'xmas/bulb': { w: 30, h: 46, shapes: [rect(10, 2, 10, 9, filled), ellipse(15, 28, 22, 30)] },
-  'xmas/string': { w: 190, h: 20, shapes: [curve([[4, 5], [50, 12], [95, 14], [140, 12], [186, 5]])] },
-  'xmas/stocking': {
-    w: 60, h: 92,
-    shapes: [
-      line(29, 0, 29, 8),
-      path('M 14 22 V 56 Q 12 76 22 84 Q 40 92 54 82 Q 62 74 54 66 Q 46 62 44 52 V 22'),
-      rect(10, 8, 38, 15, filled),
-      line(20, 70, 30, 80),
-    ],
-  },
-  'xmas/tree': {
-    w: 160, h: 310,
-    shapes: [
-      rect(66, 262, 28, 36, filled),
-      poly([[80, 140], [8, 262], [152, 262], [80, 140]], filled),
-      poly([[80, 86], [24, 184], [136, 184], [80, 86]], filled),
-      poly([[80, 40], [40, 114], [120, 114], [80, 40]], filled),
-      star(80, 24, 20, filled),
-      curve([[52, 100], [78, 110], [108, 98]]), curve([[38, 166], [80, 180], [124, 162]]),
-      curve([[26, 238], [80, 254], [136, 234]]),
-    ],
-  },
-  'xmas/flake': {
-    w: 60, h: 60,
-    shapes: [
-      line(30, 4, 30, 56), line(7, 17, 53, 43), line(7, 43, 53, 17),
-      poly([[24, 10], [30, 16], [36, 10]]), poly([[24, 50], [30, 44], [36, 50]]),
-      poly([[9, 27], [16, 22], [10, 13]]), poly([[51, 33], [44, 38], [50, 47]]),
-      poly([[9, 33], [16, 38], [10, 47]]), poly([[51, 27], [44, 22], [50, 13]]),
-    ],
-  },
-  'xmas/hat': {
-    w: 70, h: 56,
-    shapes: [
-      path('M 10 44 C 14 20 30 6 48 10 C 58 14 62 26 60 36', filled),
-      round(4, 40, 50, 13, 6, filled),
-      circle(60, 40, 13, filled),
-    ],
-  },
-
   // ---- shared UI bits
   'ui/button': { w: 260, h: 90, stretch: true, shapes: [rect(6, 6, 248, 78, filled)] },
   'ui/round': { w: 90, h: 90, shapes: [circle(45, 45, 78, filled)] },
@@ -242,6 +182,15 @@ for (const [name, { w, h, shapes, stretch }] of Object.entries(drawings)) {
     const attrs = stretch ? ' preserveAspectRatio="none"' : '';
     write(join(OUT, `${name}${v}.svg`),
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"${attrs} stroke-linecap="round" stroke-linejoin="round">${renderShapes(shapes, v * 1000)}</svg>\n`);
+    count++;
+  }
+}
+
+// The colourful doodles (cat, Christmas decorations) come from xmas-drawings.mjs.
+for (const [name, { box, draw }] of Object.entries(xmasDrawings)) {
+  for (let v = 1; v <= VARIANTS; v++) {
+    write(join(OUT, `${name}${v}.svg`),
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box.join(' ')}" stroke-linecap="round" stroke-linejoin="round">${draw(v)}</svg>\n`);
     count++;
   }
 }
