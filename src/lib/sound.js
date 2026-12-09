@@ -45,6 +45,34 @@ function meow(ac) {
   osc.start(t); osc.stop(t + 0.62);
 }
 
+// A mechanical camera shutter, built from scratch: "ka" (the shutter opening) then
+// "chick" (it snapping shut). Each half is a sharp burst of hiss for the click, a low
+// thump for the mechanism, and the second half adds a tiny metallic ring.
+function shutter(ac) {
+  const t = ac.currentTime;
+  const hiss = (start, seconds, volume, lowCut) => {
+    const buf = ac.createBuffer(1, Math.ceil(ac.sampleRate * seconds), ac.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.5);
+    const src = ac.createBufferSource(); src.buffer = buf;
+    const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = lowCut;
+    const gain = ac.createGain(); gain.gain.value = volume;
+    src.connect(hp).connect(gain).connect(ac.destination);
+    src.start(t + start);
+  };
+  const tone = (start, hz, seconds, volume, type = 'sine') => {
+    const osc = ac.createOscillator(); osc.type = type; osc.frequency.value = hz;
+    const gain = ac.createGain();
+    gain.gain.setValueAtTime(volume, t + start);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + start + seconds);
+    osc.connect(gain).connect(ac.destination);
+    osc.start(t + start); osc.stop(t + start + seconds);
+  };
+  hiss(0, 0.035, 0.75, 1800); tone(0, 170, 0.05, 0.35);            // ka
+  hiss(0.085, 0.06, 0.9, 2600); tone(0.085, 120, 0.07, 0.4);       // chick
+  tone(0.088, 3100, 0.05, 0.06, 'triangle');                       // faint metal ring
+}
+
 function beep(ac, hz, seconds, volume, start = 0) {
   const osc = ac.createOscillator(); osc.type = 'square'; osc.frequency.value = hz;
   const gain = ac.createGain();
@@ -59,7 +87,7 @@ export function play(name, force = false) {
   if (!force && !getBooth().sound) return;
   const ac = audio();
   if (!ac) return;
-  if (name === 'shutter') { noise(ac, 0.05, 0.5); noise(ac, 0.08, 0.35, 0.09); }
+  if (name === 'shutter') shutter(ac);
   if (name === 'click') beep(ac, 180, 0.06, 0.25);
   if (name === 'tick') beep(ac, 660, 0.07, 0.12);
   if (name === 'clunk') { beep(ac, 90, 0.16, 0.4); noise(ac, 0.1, 0.3, 0, 900); }

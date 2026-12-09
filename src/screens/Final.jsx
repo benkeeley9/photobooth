@@ -58,13 +58,10 @@ export default function Final() {
       <div className="flex flex-col items-center" style={{ gap: '2.2vmin' }}>
         <Wobble name="final/scissors" style={{ width: '6em', height: '4.15em' }} />
         <span className="boil-text" style={{ fontSize: '1.7em' }}>here's your strip!</span>
-        <span className="boil-text opacity-70">saved in the gallery ✓</span>
-        <DoodleButton onClick={share}>share / save to photos</DoodleButton>
-        <span className="boil-text opacity-70" style={{ fontSize: '0.85em', minHeight: '1em' }}>
-          {note || 'pick "Save Image" in the share menu'}
-        </span>
-        <DoodleButton onClick={() => navigate('/booth')}>take 4 more</DoodleButton>
-        <DoodleButton onClick={() => navigate('/gallery')}>gallery</DoodleButton>
+        <span className="boil-text opacity-70">saved to the gallery ✓</span>
+        <DoodleButton onClick={() => navigate('/')} style={{ fontSize: '1.25em' }}>exit booth</DoodleButton>
+        <DoodleButton onClick={share}>share</DoodleButton>
+        <span className="boil-text opacity-70" style={{ fontSize: '0.85em', minHeight: '1em' }}>{note}</span>
         <button type="button" onClick={remove} className="boil-text underline opacity-70" style={{ padding: '0.6em' }}>
           {confirmDelete ? 'tap again to delete forever' : 'delete this strip'}
         </button>

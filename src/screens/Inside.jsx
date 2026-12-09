@@ -105,7 +105,7 @@ export default function Inside() {
         {[
           ['1', 'flip the switch for b&w or color'],
           ['2', 'pick a frame with the arrows'],
-          ['3', 'pull the lever (or press green) and smile 4 times'],
+          ['3', 'pull the lever down and smile 4 times'],
         ].map(([n, text], i) => (
           <div key={n} className="flex items-start" style={{ ...p(58 + i * 210, 778, 190, 180), gap: '1cqw' }}>
             <span className="font-sign" style={{ fontSize: '5cqw', lineHeight: 1 }}>{n}</span>
@@ -113,12 +113,11 @@ export default function Inside() {
           </div>
         ))}
 
-        {/* select panel with the green button */}
-        <div className="text-center" style={p(700, 722, 110, 32)}><span className="boil-text" style={hand(3)}>select</span></div>
+        {/* panel with a ready light: green when the camera is ready (decoration, not a button) */}
+        <div className="text-center" style={p(700, 722, 110, 32)}><span className="boil-text" style={hand(3)}>{ready ? 'ready' : 'wait'}</span></div>
         <Wobble name="inside/selectPanel" style={p(700, 758, 110, 220)} />
-        <button type="button" onClick={shoot} disabled={!ready} aria-label="Start taking photos"
-          className="rounded-full active:scale-90 transition-transform"
-          style={{ ...p(734, 785, 42, 42), background: 'var(--color-go)', opacity: ready ? 1 : 0.35,
+        <div aria-hidden="true" className="rounded-full"
+          style={{ ...p(734, 785, 42, 42), background: ready ? 'var(--color-go)' : '#bbb', transition: 'background 300ms',
                    boxShadow: 'inset 0 -0.4cqw 0 rgba(0,0,0,.18)' }} />
 
         {/* pull lever */}

@@ -34,7 +34,7 @@ No webcam? Open `http://localhost:5173/booth?fakecam` once to use a moving test 
 
 - **Camera needs HTTPS.** The live site has it. On home Wi-Fi use `npm run dev:ipad` and accept the certificate warning once.
 - **Camera permission:** Safari asks the first time. To stop it asking: tap "aA" in the address bar → Website Settings → Camera → Allow.
-- **Saving to Photos:** websites cannot save to Photos silently. Tap "share / save to photos" → "Save Image", or press and hold the strip → "Save to Photos". Every strip is also kept in the in-app Gallery automatically.
+- **Saving to Photos:** websites cannot save to Photos silently. Tap the printed strip (the save menu opens) → "Save Image", or use "share" on the strip screen, or press and hold the strip → "Save to Photos". Every strip is also kept in the in-app Gallery automatically.
 - **Full screen:** Share → Add to Home Screen, then open it from the icon. A home-screen app may ask for the camera again each launch; that is iPad behaviour.
 - **Kiosk mode:** Settings → Accessibility → Guided Access, then triple-click the top button while the booth is open.
 - **"Look here" arrow:** tap it to move it to the edge where your iPad's front camera sits.

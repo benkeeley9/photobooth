@@ -4,7 +4,7 @@ import { useBooth, setBooth } from '../state/booth.js';
 
 const QA = [
   ['How do I get a strip into Photos?',
-   'When your strip prints, tap it: the save menu opens by itself, then press "Save Image". You can also use "share / save to photos" on the strip screen, or press and hold the strip. Websites are not allowed to save to Photos with no tap at all.'],
+   'When your strip prints, tap it: the save menu opens by itself, then press "Save Image". You can also use "share" on the strip screen, or press and hold the strip. Websites are not allowed to save to Photos with no tap at all.'],
   ['Where do strips go automatically?',
    'Every strip is saved on this iPad the moment it prints. Find them under Gallery. They stay on this device and are never uploaded.'],
   ['It keeps asking for the camera.',
