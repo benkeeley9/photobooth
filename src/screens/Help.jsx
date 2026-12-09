@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import DoodleButton from '../components/DoodleButton.jsx';
-import { useBooth, setBooth } from '../state/booth.js';
+import Wobble from '../components/Wobble.jsx';
+import { useBooth, setBooth, THEMES } from '../state/booth.js';
 
 const QA = [
   ['How does it work?',
@@ -25,27 +26,45 @@ const QA = [
    'Nothing. 4 pics for $0, as many times as you like.'],
 ];
 
+// One row of the settings panel: what it is, and a button showing the current choice.
+function Setting({ label, value, onClick }) {
+  return (
+    <div className="flex items-center justify-between" style={{ gap: '1em' }}>
+      <span className="boil-text" style={{ fontSize: '1.1em' }}>{label}</span>
+      <DoodleButton onClick={onClick} style={{ minWidth: '8em' }}>{value}</DoodleButton>
+    </div>
+  );
+}
+
 export default function Help() {
   const navigate = useNavigate();
-  const { autoShare, sound } = useBooth();
+  const { autoShare, sound, music, theme } = useBooth();
+  const nextTheme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+  const onOff = (v) => (v ? 'on' : 'off');
   return (
     <main className="page h-full overflow-auto" style={{ padding: '3vmin 5vmin 8vmin' }}>
       <div className="flex items-center" style={{ gap: '4vmin', marginBottom: '3vmin' }}>
         <DoodleButton onClick={() => navigate('/')}>← booth</DoodleButton>
-        <span className="font-sign font-light" style={{ fontSize: '2em', letterSpacing: '0.12em' }}>HOW IT WORKS</span>
+        <span className="font-sign font-light" style={{ fontSize: '2em', letterSpacing: '0.12em' }}>HELP &amp; SETTINGS</span>
       </div>
       <div style={{ maxWidth: '46em', margin: '0 auto' }}>
+        {/* settings panel: a hand-drawn box that boils like the rest of the booth */}
+        <section className="relative" style={{ padding: '1.4em 1.8em 1.6em', marginBottom: '2.2em' }}>
+          <Wobble name="ui/panel" style={{ position: 'absolute', inset: 0 }} />
+          <div className="relative flex flex-col" style={{ gap: '0.7em' }}>
+            <span className="font-sign font-light" style={{ fontSize: '1.3em', letterSpacing: '0.12em' }}>SETTINGS</span>
+            <Setting label="theme" value={theme} onClick={() => setBooth({ theme: nextTheme })} />
+            <Setting label="sound effects" value={onOff(sound)} onClick={() => setBooth({ sound: !sound })} />
+            <Setting label="christmas music" value={theme === 'christmas' ? onOff(music) : 'off (plain theme)'} onClick={() => setBooth({ music: !music })} />
+            <Setting label="save menu when you tap a strip" value={onOff(autoShare)} onClick={() => setBooth({ autoShare: !autoShare })} />
+          </div>
+        </section>
         {QA.map(([q, a]) => (
           <section key={q} style={{ marginBottom: '1.4em' }}>
             <h2 className="boil-text" style={{ fontSize: '1.35em', fontWeight: 700 }}>{q}</h2>
             <p style={{ fontSize: '0.72em', lineHeight: 1.5, marginTop: '0.3em' }}>{a}</p>
           </section>
         ))}
-        <section className="flex flex-wrap items-center" style={{ gap: '1em', marginTop: '2.2em' }}>
-          <span className="boil-text opacity-70" style={{ width: '100%' }}>booth settings</span>
-          <DoodleButton onClick={() => setBooth({ autoShare: !autoShare })}>save menu on strip tap: {autoShare ? 'on' : 'off'}</DoodleButton>
-          <DoodleButton onClick={() => setBooth({ sound: !sound })}>sound: {sound ? 'on' : 'off'}</DoodleButton>
-        </section>
       </div>
     </main>
   );

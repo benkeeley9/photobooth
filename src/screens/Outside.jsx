@@ -5,15 +5,12 @@ import Cat from '../components/Cat.jsx';
 import { Snowfall, ChristmasBack, ChristmasDecor, ChristmasFront } from '../components/Christmas.jsx';
 import { listStrips } from '../lib/storage.js';
 import { stopCamera } from '../lib/camera.js';
-import { useBooth, setBooth } from '../state/booth.js';
+import { useBooth } from '../state/booth.js';
 
 // Sample strips shown in the lightbox until you have taken real ones.
 const SAMPLE_STRIPS = [
   { tilt: -4, lift: 0 }, { tilt: 2, lift: -3 }, { tilt: -2, lift: 2 }, { tilt: 3, lift: -2 }, { tilt: -3, lift: 1 },
 ];
-
-// Themes, in the order the "theme" link cycles through them. Add new ones here.
-const THEMES = ['plain', 'christmas'];
 
 // Turns drawing coordinates (the booth SVG is 1000 x 900 units) into % positions,
 // so HTML overlays sit exactly on top of the drawing at any screen size.
@@ -47,8 +44,6 @@ export default function Outside() {
     setTimeout(() => navigate('/booth'), 380); // then walk in
   }
 
-  const nextTheme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length] || THEMES[0];
-
   return (
     <main className="h-full flex items-center justify-center overflow-hidden">
       {/* The stage keeps the booth's 10:9 shape and fits inside any screen, either orientation */}
@@ -81,8 +76,8 @@ export default function Outside() {
             );
           })}
         </button>
-        <div className="abs text-center" style={at(300, 592, 130, 70)}>
-          <span className="boil-text" style={{ fontSize: '3.3cqw' }}>your<br />strips</span>
+        <div className="abs text-center" style={at(326, 590, 110, 70)}>
+          <span className="boil-text" style={{ fontSize: '3cqw' }}>your<br />strips</span>
         </div>
 
         {/* curtain: slides left and squeezes when entering */}
@@ -109,15 +104,11 @@ export default function Outside() {
         <Cat festive={xmas} style={at(750, 38, 140, 157)} />
         {xmas && <ChristmasFront at={at} />}
 
-        <button type="button" onClick={() => navigate('/help')} aria-label="Help" className="abs" style={at(128, 752, 78, 78)}>
+        <button type="button" onClick={() => navigate('/help')} aria-label="Help and settings" className="abs" style={at(820, 742, 80, 80)}>
           <Wobble name="ui/round" className="abs inset-0" />
           <span className="abs boil-text" style={{ inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '5cqw' }}>?</span>
         </button>
 
-        <button type="button" onClick={() => setBooth({ theme: nextTheme })} className="abs boil-text underline opacity-70"
-          style={{ ...at(xmas ? 150 : 60, 862, 320, 36), fontSize: '2.6cqw', textAlign: 'left' }}>
-          theme: {theme} · change
-        </button>
       </div>
       {xmas && <Snowfall />}
     </main>

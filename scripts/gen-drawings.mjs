@@ -150,6 +150,7 @@ const drawings = {
 
   // ---- shared UI bits
   'ui/button': { w: 260, h: 90, stretch: true, shapes: [rect(6, 6, 248, 78, filled)] },
+  'ui/panel': { w: 700, h: 340, stretch: true, shapes: [rect(5, 5, 690, 330, filled)] },
   'ui/round': { w: 90, h: 90, shapes: [circle(45, 45, 78, filled)] },
   'ui/chevL': { w: 60, h: 90, shapes: [poly([[42, 12], [16, 45], [42, 78]])] },
   'ui/chevR': { w: 60, h: 90, shapes: [poly([[18, 12], [44, 45], [18, 78]])] },
