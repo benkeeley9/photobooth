@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DoodleButton from '../components/DoodleButton.jsx';
 import Wobble from '../components/Wobble.jsx';
@@ -9,7 +10,7 @@ const QA = [
   ['Are my photos saved?',
    'Yes. Every strip is saved to the booth gallery by itself the moment it prints. Tap the lit-up window on the front of the booth to see them all.'],
   ['How do I get my strip on my phone?',
-   'Tap your strip when it prints, or press "share" on the strip screen. From there you can AirDrop it, text it, or choose "Save Image".'],
+   'Press "share" on the strip screen. From there you can AirDrop it, text it, or choose "Save Image" to put it in Photos. You can also press and hold the strip and choose "Save to Photos".'],
   ['Can I change the frame?',
    'Yes. Inside the booth, use the arrows next to the sample strip to flip through the frames before you pull the lever.'],
   ['Colour or black and white?',
@@ -19,7 +20,7 @@ const QA = [
   ['Who can see my photos?',
    'Anyone using this booth can open the gallery. Strips stay on this iPad and are never uploaded anywhere.'],
   ['Can I delete a strip?',
-   'Yes. Open it from the gallery and tap "delete this strip".'],
+   'Only your own, right after it prints: the strip screen has "delete this strip". Once you leave that screen it stays in the gallery.'],
   ['The camera is not working.',
    'Tap Allow when the iPad asks to use the camera. If you already said no, open Settings → Safari → Camera, choose Allow, then come back and tap retry.'],
   ['What does it cost?',
@@ -38,27 +39,31 @@ function Setting({ label, value, onClick }) {
 
 export default function Help() {
   const navigate = useNavigate();
-  const { autoShare, sound, music, theme } = useBooth();
+  const { sound, theme } = useBooth();
+  const [showSettings, setShowSettings] = useState(false); // the gear opens and closes the settings box
   const nextTheme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
-  const onOff = (v) => (v ? 'on' : 'off');
   return (
     <main className="page h-full overflow-auto" style={{ padding: '3vmin 5vmin 8vmin' }}>
       <div className="flex items-center" style={{ gap: '4vmin', marginBottom: '3vmin' }}>
         <DoodleButton onClick={() => navigate('/')}>← booth</DoodleButton>
-        <span className="font-sign font-light" style={{ fontSize: '2em', letterSpacing: '0.12em' }}>HELP &amp; SETTINGS</span>
+        <span className="font-sign font-light" style={{ fontSize: '2em', letterSpacing: '0.12em', flex: 1 }}>HOW IT WORKS</span>
+        <button type="button" onClick={() => setShowSettings((v) => !v)} aria-label="Settings" aria-expanded={showSettings}
+          className="relative active:scale-90 transition-transform" style={{ width: '3.4em', height: '3.4em', flex: 'none' }}>
+          <Wobble name="ui/gear" style={{ position: 'absolute', inset: 0 }} />
+        </button>
       </div>
       <div style={{ maxWidth: '46em', margin: '0 auto' }}>
-        {/* settings panel: a hand-drawn box that boils like the rest of the booth */}
-        <section className="relative" style={{ padding: '1.4em 1.8em 1.6em', marginBottom: '2.2em' }}>
-          <Wobble name="ui/panel" style={{ position: 'absolute', inset: 0 }} />
-          <div className="relative flex flex-col" style={{ gap: '0.7em' }}>
-            <span className="font-sign font-light" style={{ fontSize: '1.3em', letterSpacing: '0.12em' }}>SETTINGS</span>
-            <Setting label="theme" value={theme} onClick={() => setBooth({ theme: nextTheme })} />
-            <Setting label="sound effects" value={onOff(sound)} onClick={() => setBooth({ sound: !sound })} />
-            <Setting label="christmas music" value={theme === 'christmas' ? onOff(music) : 'off (plain theme)'} onClick={() => setBooth({ music: !music })} />
-            <Setting label="save menu when you tap a strip" value={onOff(autoShare)} onClick={() => setBooth({ autoShare: !autoShare })} />
-          </div>
-        </section>
+        {/* settings box: hand-drawn, boils like the rest of the booth */}
+        {showSettings && (
+          <section className="relative" style={{ padding: '1.4em 1.8em 1.6em', marginBottom: '2.2em' }}>
+            <Wobble name="ui/panel" style={{ position: 'absolute', inset: 0 }} />
+            <div className="relative flex flex-col" style={{ gap: '0.7em' }}>
+              <span className="font-sign font-light" style={{ fontSize: '1.3em', letterSpacing: '0.12em' }}>SETTINGS</span>
+              <Setting label="theme" value={theme} onClick={() => setBooth({ theme: nextTheme })} />
+              <Setting label="sound effects" value={sound ? 'on' : 'off'} onClick={() => setBooth({ sound: !sound })} />
+            </div>
+          </section>
+        )}
         {QA.map(([q, a]) => (
           <section key={q} style={{ marginBottom: '1.4em' }}>
             <h2 className="boil-text" style={{ fontSize: '1.35em', fontWeight: 700 }}>{q}</h2>

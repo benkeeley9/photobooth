@@ -21,7 +21,7 @@ export default function EyeLevel() {
       className="fixed z-20 flex items-center"
       style={{ ...POS[edge].box, gap: '0.4vmin', padding: '0.5vmin 0.8vmin' }}>
       <Wobble name="inside/eyeArrow" style={{ width: '4.8vmin', height: '1.6vmin', transform: `rotate(${POS[edge].rot}deg)`, margin: edge === 'top' ? '1.6vmin -0.8vmin' : 0 }} />
-      <span className="boil-text" style={{ fontSize: '2.6vmin' }}>look here</span>
+      <span className="boil-text" style={{ fontSize: '2.6vmin', whiteSpace: 'nowrap' }}>look here</span>
     </button>
   );
 }

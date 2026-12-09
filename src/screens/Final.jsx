@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import Wobble from '../components/Wobble.jsx';
 import DoodleButton from '../components/DoodleButton.jsx';
 import { getStrip, deleteStrip } from '../lib/storage.js';
@@ -10,6 +10,9 @@ import { useIdle } from '../lib/useIdle.js';
 export default function Final() {
   const { id } = useParams();           // the :id part of the address /strip/:id
   const navigate = useNavigate();
+  // Only the person who just took this strip may delete it. Strips opened from the gallery
+  // (which may be someone else's) do not get a delete link.
+  const fresh = useLocation().state?.fresh === true;
   const [strip, setStrip] = useState(undefined); // undefined = loading, null = not found
   const [url, setUrl] = useState(null);
   const [note, setNote] = useState('');
@@ -35,7 +38,7 @@ export default function Final() {
   const remove = async () => {
     if (!confirmDelete) { setConfirmDelete(true); return; }
     await deleteStrip(id);
-    navigate('/gallery', { replace: true });
+    navigate('/', { replace: true });
   };
 
   if (strip === undefined) return <main className="page h-full flex items-center justify-center"><span className="boil-text">developing…</span></main>;
@@ -62,9 +65,11 @@ export default function Final() {
         <DoodleButton onClick={() => navigate('/')} style={{ fontSize: '1.25em' }}>exit booth</DoodleButton>
         <DoodleButton onClick={share}>share</DoodleButton>
         <span className="boil-text opacity-70" style={{ fontSize: '0.85em', minHeight: '1em' }}>{note}</span>
-        <button type="button" onClick={remove} className="boil-text underline opacity-70" style={{ padding: '0.6em' }}>
-          {confirmDelete ? 'tap again to delete forever' : 'delete this strip'}
-        </button>
+        {fresh && (
+          <button type="button" onClick={remove} className="boil-text underline opacity-70" style={{ padding: '0.6em' }}>
+            {confirmDelete ? 'tap again to delete forever' : 'delete this strip'}
+          </button>
+        )}
       </div>
     </main>
   );

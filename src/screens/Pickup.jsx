@@ -7,7 +7,6 @@ import { finishStrip } from '../lib/storage.js';
 import { stopCamera } from '../lib/camera.js';
 import { getBooth, getShots } from '../state/booth.js';
 import { play } from '../lib/sound.js';
-import { shareStrip } from '../lib/share.js';
 
 const p = place(1000, 1000);
 const WAIT_SECONDS = 5;
@@ -58,12 +57,9 @@ export default function Pickup() {
     return () => clearTimeout(t);
   }, [ready]);
 
-  // Taking the strip counts as a tap, and a tap is the one moment a website may open the
-  // share sheet. So we open it right here: "Save Image" is then the only thing left to press.
-  const takeStrip = () => {
-    if (getBooth().autoShare) shareStrip(strip.blob, strip.createdAt, { fallback: false }).catch(() => {});
-    navigate(`/strip/${strip.id}`, { replace: true });
-  };
+  // `state` rides along with the navigation: it tells the strip screen this strip was
+  // only just taken, which is the one time it may be deleted.
+  const takeStrip = () => navigate(`/strip/${strip.id}`, { replace: true, state: { fresh: true } });
 
   return (
     <main className="h-full flex items-center justify-center overflow-hidden">
@@ -95,7 +91,7 @@ export default function Pickup() {
         <Wobble name="pickup/slot" style={p(290, 588, 420, 70)} />
 
         <div className="text-center" style={p(590, 760, 380, 110)}>
-          {out && <span className="boil-text" style={{ fontSize: '4.2cqw' }}>← tap your strip<br />to save it</span>}
+          {out && <span className="boil-text" style={{ fontSize: '4.2cqw' }}>← tap to take<br />your strip</span>}
           {failed && (
             <button type="button" onClick={() => navigate('/booth', { replace: true })} className="boil-text underline" style={{ fontSize: '3.6cqw' }}>
               printing failed · try again

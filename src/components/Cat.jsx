@@ -27,9 +27,10 @@ export default function Cat({ style, festive }) {
     <button type="button" onClick={hello} aria-label="Say hello to the cat" className="abs active:scale-95 transition-transform" style={{ ...style, transformOrigin: 'bottom center' }}>
       <Wobble name={festive ? 'xmas/cat' : 'outside/cat'} style={{ position: 'absolute', inset: 0 }} />
       {taps > 0 && (
-        <span key={taps} className="bubble" style={{ position: 'absolute', right: '84%', bottom: '42%', width: '165%', height: '30%', animationDuration: '3000ms' }}>
+        <span key={taps} className="bubble" style={{ position: 'absolute', right: '84%', bottom: '44%', padding: '1.5cqw 2.4cqw', animationDuration: '3000ms' }}>
           <Wobble name="ui/button" style={{ position: 'absolute', inset: 0 }} />
-          <span className="boil-text" style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '3.3cqw', whiteSpace: 'nowrap' }}>{LINE}</span>
+          {/* the bubble grows to fit the words, so nothing is cut off */}
+          <span className="boil-text" style={{ position: 'relative', fontSize: '3.1cqw', whiteSpace: 'nowrap' }}>{LINE}</span>
         </span>
       )}
     </button>

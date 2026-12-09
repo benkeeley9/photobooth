@@ -150,6 +150,17 @@ const drawings = {
 
   // ---- shared UI bits
   'ui/button': { w: 260, h: 90, stretch: true, shapes: [rect(6, 6, 248, 78, filled)] },
+  // settings gear: a toothed wheel with a hole in the middle
+  'ui/gear': {
+    w: 90, h: 90,
+    shapes: [
+      poly(Array.from({ length: 33 }, (_, i) => {
+        const tooth = Math.floor(i / 2) % 2 === 0, a = ((i - 0.5) * Math.PI) / 16;
+        return [45 + Math.cos(a) * (tooth ? 38 : 28), 45 + Math.sin(a) * (tooth ? 38 : 28)];
+      }), filled),
+      circle(45, 45, 22),
+    ],
+  },
   'ui/panel': { w: 700, h: 340, stretch: true, shapes: [rect(5, 5, 690, 330, filled)] },
   'ui/round': { w: 90, h: 90, shapes: [circle(45, 45, 78, filled)] },
   'ui/chevL': { w: 60, h: 90, shapes: [poly([[42, 12], [16, 45], [42, 78]])] },
