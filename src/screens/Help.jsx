@@ -67,7 +67,7 @@ export default function Help() {
         {QA.map(([q, a]) => (
           <section key={q} style={{ marginBottom: '1.4em' }}>
             <h2 className="boil-text" style={{ fontSize: '1.35em', fontWeight: 700 }}>{q}</h2>
-            <p style={{ fontSize: '0.72em', lineHeight: 1.5, marginTop: '0.3em' }}>{a}</p>
+            <p style={{ fontSize: '0.92em', lineHeight: 1.3, marginTop: '0.3em' }}>{a}</p>
           </section>
         ))}
       </div>

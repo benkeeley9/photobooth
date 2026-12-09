@@ -1,17 +1,16 @@
 @import "tailwindcss";
 @import "@fontsource/gaegu/latin-400.css";
 @import "@fontsource/gaegu/latin-700.css";
-@import "@fontsource/josefin-sans/latin-300.css";
-@import "@fontsource/inter/latin-400.css";
 
 /* Tailwind v4 theme tokens: these become classes like bg-paper, text-ink, font-hand */
 @theme {
   --color-paper: #f6f6f6;
-  --color-ink: #2f2f39;   /* soft dark ink, matches the painted lines */
+  --color-ink: #111111;
   --color-go: #22c55e;
   --font-hand: "Gaegu", "Comic Sans MS", cursive;
-  --font-sign: "Josefin Sans", "Century Gothic", sans-serif;
-  --font-sans: "Inter", system-ui, sans-serif;
+  /* one handwriting font everywhere: signs and small print use Gaegu too */
+  --font-sign: "Gaegu", "Comic Sans MS", cursive;
+  --font-sans: "Gaegu", "Comic Sans MS", cursive;
 }
 
 html, body, #root { height: 100%; }

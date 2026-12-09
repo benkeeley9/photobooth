@@ -6,46 +6,25 @@ import rough from 'roughjs';
 import { STRANDS, LOOSE_END, BULBS, BULB_SCALE, wirePath } from '../src/lib/lightsGeometry.js';
 
 const gen = rough.generator();
-const INK = '#3f3f4b', PAPER = '#f6f6f6', SNOW = '#ffffff';
+const INK = '#111', PAPER = '#f6f6f6', SNOW = '#ffffff';
 const RED = '#d2453d', GREEN = '#2e8b57', GOLD = '#e6a817', BLUE = '#4a86d9', PINK = '#f29bb0', BROWN = '#8a5a3b', ICE = '#8fb0d2';
 const out = (d) => gen.toPaths(d).map((p) => `<path d="${p.d}" stroke="${p.stroke}" stroke-width="${p.strokeWidth}" fill="${p.fill || 'none'}"/>`).join('');
 const solid = (c) => ({ fill: c, fillStyle: 'solid' });
 const g = (tf, inner) => `<g transform="${tf}">${inner}</g>`;
 
-// ---- the painted look, shared by every drawing in the booth
-// Lines are a soft dark grey-blue, a bit fatter than pen lines, drawn once each.
-export const PAINT_INK = INK;
-export const BRUSH = 1.4;   // how much fatter than the old pen lines
-// Wraps a drawing in a filter that nudges every edge by a gentle, slowly-varying amount
-// and softens it a touch, which is what makes a line look brushed instead of ruled.
-// `box` is the drawing's coordinate window; `k` is how much it is enlarged on screen
-// (so a drawing shown at double size gets half the wobble and looks the same as the rest).
-export function painted(inner, box, k = 1) {
-  const [x, y, w, h] = box, m = 14 / k;
-  return `<defs><filter id="paint" filterUnits="userSpaceOnUse" x="${x - m}" y="${y - m}" width="${w + 2 * m}" height="${h + 2 * m}">`
-    + `<feTurbulence type="fractalNoise" baseFrequency="${(0.018 * k).toFixed(4)}" numOctaves="2" seed="5" result="w"/>`
-    + `<feDisplacementMap in="SourceGraphic" in2="w" scale="${(6 / k).toFixed(2)}" xChannelSelector="R" yChannelSelector="G" result="d"/>`
-    + `<feGaussianBlur in="d" stdDeviation="${(0.55 / k).toFixed(2)}"/></filter></defs><g filter="url(#paint)">${inner}</g>`;
-}
-
 // A "pen" for one variant: P/C/E/L draw outlines (they boil), F/FC scribble colour (still).
-function pen(v, width = 2.6) {
+function pen(v, strokeWidth = 2.6) {
   let seed = v * 1000;
-  const strokeWidth = width * BRUSH;
-  // one soft brush stroke per line (rough.js normally draws every line twice, like a pen)
-  const base = () => ({ seed: seed++, roughness: 0.6, bowing: 0.9, strokeWidth, stroke: INK, disableMultiStroke: true });
-  const mix = (o) => ({ ...base(), ...o, ...(o.strokeWidth ? { strokeWidth: o.strokeWidth * BRUSH } : {}) });
-  // colour is a flat, slightly see-through wash, like watercolour
-  const wash = (c, gap, o) => ({ seed: 7, roughness: 0.5, stroke: 'none', fill: c, fillStyle: 'solid', hachureGap: gap, fillWeight: 1.7, hachureAngle: -41, ...o });
-  const thin = (s) => `<g opacity="0.78">${s}</g>`;
+  const base = () => ({ seed: seed++, roughness: 0.8, bowing: 0.9, strokeWidth, stroke: INK });
+  const scribble = (c, gap, o) => ({ seed: 7, roughness: 1, stroke: 'none', fill: c, fillStyle: 'hachure', hachureGap: gap, fillWeight: 1.7, hachureAngle: -41, ...o });
   return {
     w: strokeWidth,
-    P: (d, o = {}) => out(gen.path(d, mix(o))),
-    C: (x, y, d, o = {}) => out(gen.circle(x, y, d, mix(o))),
-    E: (x, y, w, h, o = {}) => out(gen.ellipse(x, y, w, h, mix(o))),
-    L: (a, b, c, d, o = {}) => out(gen.line(a, b, c, d, mix(o))),
-    F: (d, c, gap = 3.5, o = {}) => thin(out(gen.path(d, wash(c, gap, o)))),
-    FC: (x, y, d, c, gap = 3, o = {}) => thin(out(gen.circle(x, y, d, wash(c, gap, o)))),
+    P: (d, o = {}) => out(gen.path(d, { ...base(), ...o })),
+    C: (x, y, d, o = {}) => out(gen.circle(x, y, d, { ...base(), ...o })),
+    E: (x, y, w, h, o = {}) => out(gen.ellipse(x, y, w, h, { ...base(), ...o })),
+    L: (a, b, c, d, o = {}) => out(gen.line(a, b, c, d, { ...base(), ...o })),
+    F: (d, c, gap = 3.5, o = {}) => out(gen.path(d, scribble(c, gap, o))),
+    FC: (x, y, d, c, gap = 3, o = {}) => out(gen.circle(x, y, d, scribble(c, gap, o))),
   };
 }
 
@@ -171,12 +150,12 @@ function flake(v) {
   return s;
 }
 
-// name -> { box: [x, y, width, height] of the drawing's coordinate window, k: on-screen enlargement, draw(variant) }
+// name -> { box: [x, y, width, height] of the drawing's coordinate window, draw(variant) }
 export const xmasDrawings = {
-  'outside/cat': { box: [0, -50, 200, 224], k: 0.7, draw: (v) => cat(v, false) },
-  'xmas/cat': { box: [0, -50, 200, 224], k: 0.7, draw: (v) => cat(v, true) },
+  'outside/cat': { box: [0, -50, 200, 224], draw: (v) => cat(v, false) },
+  'xmas/cat': { box: [0, -50, 200, 224], draw: (v) => cat(v, true) },
   'xmas/lights': { box: [-10, -10, 940, 180], draw: lights },
-  'xmas/tree': { box: [-10, 0, 220, 335], k: 1.6, draw: tree },
+  'xmas/tree': { box: [-10, 0, 220, 335], draw: tree },
   'xmas/snowcaps': { box: [40, -10, 920, 240], draw: snowcaps },
   'xmas/ground': { box: [-260, 830, 1520, 130], draw: ground },
   'xmas/stockings': { box: [76, 536, 190, 120], draw: stockings },
