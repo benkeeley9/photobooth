@@ -28,21 +28,30 @@ function noise(ac, seconds, volume, start = 0, filterHz = 0) {
 
 // A cartoon "meow": a tone that slides up then down, through a filter that opens and closes.
 function meow(ac) {
+  // A small kitten "mew": a soft, high note that slides up and then droops, about a third
+  // of a second long. The filter sweep is what makes it sound like a mouth opening ("m-ew").
   const t = ac.currentTime;
-  const osc = ac.createOscillator(); osc.type = 'sawtooth';
-  osc.frequency.setValueAtTime(620, t);
-  osc.frequency.linearRampToValueAtTime(980, t + 0.14);
-  osc.frequency.linearRampToValueAtTime(520, t + 0.55);
-  const filter = ac.createBiquadFilter(); filter.type = 'bandpass'; filter.Q.value = 3;
-  filter.frequency.setValueAtTime(900, t);
-  filter.frequency.linearRampToValueAtTime(2200, t + 0.18);
-  filter.frequency.linearRampToValueAtTime(800, t + 0.55);
+  const osc = ac.createOscillator(); osc.type = 'triangle';
+  osc.frequency.setValueAtTime(950, t);
+  osc.frequency.exponentialRampToValueAtTime(1550, t + 0.09);
+  osc.frequency.exponentialRampToValueAtTime(1150, t + 0.34);
+  const rasp = ac.createOscillator(); rasp.type = 'sawtooth';     // a touch of rasp so it is not a whistle
+  rasp.frequency.setValueAtTime(950, t);
+  rasp.frequency.exponentialRampToValueAtTime(1550, t + 0.09);
+  rasp.frequency.exponentialRampToValueAtTime(1150, t + 0.34);
+  const raspGain = ac.createGain(); raspGain.gain.value = 0.22;
+  const filter = ac.createBiquadFilter(); filter.type = 'bandpass'; filter.Q.value = 2.2;
+  filter.frequency.setValueAtTime(1300, t);
+  filter.frequency.exponentialRampToValueAtTime(3200, t + 0.1);
+  filter.frequency.exponentialRampToValueAtTime(1500, t + 0.34);
   const gain = ac.createGain();
   gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(0.5, t + 0.06);
-  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
-  osc.connect(filter).connect(gain).connect(ac.destination);
-  osc.start(t); osc.stop(t + 0.62);
+  gain.gain.exponentialRampToValueAtTime(0.32, t + 0.05);
+  gain.gain.exponentialRampToValueAtTime(0.18, t + 0.2);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+  osc.connect(filter); rasp.connect(raspGain).connect(filter);
+  filter.connect(gain).connect(ac.destination);
+  osc.start(t); rasp.start(t); osc.stop(t + 0.38); rasp.stop(t + 0.38);
 }
 
 // A mechanical camera shutter, built from scratch: "ka" (the shutter opening) then

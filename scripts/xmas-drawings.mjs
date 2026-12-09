@@ -46,13 +46,15 @@ function cat(v, festive) {
   s += k.L(66, 89, 38, 81, thin) + k.L(66, 94, 36, 94, thin) + k.L(66, 99, 38, 107, thin);
   s += k.L(134, 89, 162, 81, thin) + k.L(134, 94, 164, 94, thin) + k.L(134, 99, 162, 107, thin);
   if (festive) {
-    // plaid bow tie: red, with green lines crossing both ways
+    // plaid bow tie: red, with green lines crossing both ways (drawn, then shrunk a little)
+    let tie = '';
     for (const wing of ['M 100 121 C 90 112 78 105 69 107 C 65 115 65 129 69 137 C 78 139 90 130 100 121 Z',
                         'M 100 121 C 110 112 122 105 131 107 C 135 115 135 129 131 137 C 122 139 110 130 100 121 Z']) {
-      s += `<path d="${wing}" fill="${RED}"/>` + k.F(wing, '#1f6b43', 7, { fillStyle: 'cross-hatch', hachureAngle: 0, fillWeight: 1.8, roughness: 0.5 })
+      tie += `<path d="${wing}" fill="${RED}"/>` + k.F(wing, '#1f6b43', 7, { fillStyle: 'cross-hatch', hachureAngle: 0, fillWeight: 1.8, roughness: 0.5 })
         + k.F(wing, GOLD, 14, { hachureAngle: 90, fillWeight: 1, roughness: 0.5 }) + k.P(wing, { strokeWidth: 3 });
     }
-    s += k.C(100, 121, 14, { ...solid(RED), strokeWidth: 3, roughness: 0.5 });
+    tie += k.C(100, 121, 14, { ...solid(RED), strokeWidth: 3, roughness: 0.5 });
+    s += g('translate(100 121) scale(0.78) translate(-100 -121)', tie);
     // santa hat: red cone flopping to the right, white fur brim and pom-pom
     const cone = 'M 62 36 C 66 0 92 -34 122 -30 C 146 -26 162 -8 167 14 C 156 4 146 2 138 32 Z';
     s += `<path d="${cone}" fill="${RED}"/>` + k.F(cone, '#b5302a', 6) + k.P(cone);
