@@ -1,4 +1,4 @@
-// Small synthesized sound effects (no audio files). Off unless the sound switch is on.
+// Small synthesized sound effects, plus one recorded file for the cat's meow. Off unless the sound switch is on.
 // Web Audio needs a tap before it may play, so the first sound after a tap "unlocks" it.
 import { getBooth } from '../state/booth.js';
 
@@ -26,32 +26,29 @@ function noise(ac, seconds, volume, start = 0, filterHz = 0) {
   src.start(ac.currentTime + start);
 }
 
-// A cartoon "meow": a tone that slides up then down, through a filter that opens and closes.
+// The cat's meow is a real recording (public/sounds/meow.mp3), trimmed and cleaned up.
+// The file is downloaded once and decoded into an AudioBuffer, Web Audio's in-memory
+// copy of a sound, so every later tap plays instantly.
+let meowBytes = null, meowBuffer = null, meowLoading = null;
+const fetchMeow = () => (meowBytes ??= fetch('/sounds/meow.mp3').then((r) => r.arrayBuffer()).catch(() => { meowBytes = null; return null; }));
+function loadMeow(ac) {
+  meowLoading ??= fetchMeow()
+    // decoding uses up the bytes it is given, so hand it a copy; the callback form is
+    // what older iPad Safari understands
+    .then((data) => new Promise((ok, fail) => ac.decodeAudioData(data.slice(0), ok, fail)))
+    .then((buf) => { meowBuffer = buf; return buf; })
+    .catch(() => { meowLoading = null; return null; });
+  return meowLoading;
+}
 function meow(ac) {
-  // A small kitten "mew": a soft, high note that slides up and then droops, about a third
-  // of a second long. The filter sweep is what makes it sound like a mouth opening ("m-ew").
-  const t = ac.currentTime;
-  const osc = ac.createOscillator(); osc.type = 'triangle';
-  osc.frequency.setValueAtTime(950, t);
-  osc.frequency.exponentialRampToValueAtTime(1550, t + 0.09);
-  osc.frequency.exponentialRampToValueAtTime(1150, t + 0.34);
-  const rasp = ac.createOscillator(); rasp.type = 'sawtooth';     // a touch of rasp so it is not a whistle
-  rasp.frequency.setValueAtTime(950, t);
-  rasp.frequency.exponentialRampToValueAtTime(1550, t + 0.09);
-  rasp.frequency.exponentialRampToValueAtTime(1150, t + 0.34);
-  const raspGain = ac.createGain(); raspGain.gain.value = 0.22;
-  const filter = ac.createBiquadFilter(); filter.type = 'bandpass'; filter.Q.value = 2.2;
-  filter.frequency.setValueAtTime(1300, t);
-  filter.frequency.exponentialRampToValueAtTime(3200, t + 0.1);
-  filter.frequency.exponentialRampToValueAtTime(1500, t + 0.34);
-  const gain = ac.createGain();
-  gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(0.32, t + 0.05);
-  gain.gain.exponentialRampToValueAtTime(0.18, t + 0.2);
-  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
-  osc.connect(filter); rasp.connect(raspGain).connect(filter);
-  filter.connect(gain).connect(ac.destination);
-  osc.start(t); rasp.start(t); osc.stop(t + 0.38); rasp.stop(t + 0.38);
+  const go = (buf) => {
+    if (!buf) return;
+    const src = ac.createBufferSource(); src.buffer = buf;
+    const gain = ac.createGain(); gain.gain.value = 0.9;
+    src.connect(gain).connect(ac.destination);
+    src.start();
+  };
+  if (meowBuffer) go(meowBuffer); else loadMeow(ac).then(go);
 }
 
 // A mechanical camera shutter, built from scratch: "ka" (the shutter opening) then
@@ -106,3 +103,6 @@ export function play(name, force = false) {
 
 // Call from a tap handler to make sure later (timer-driven) sounds are allowed.
 export const unlockSound = () => { if (getBooth().sound) audio(); };
+
+// Fetch the meow ahead of time (called when the cat first appears) so the first tap is instant.
+export const preloadMeow = () => { fetchMeow(); };
