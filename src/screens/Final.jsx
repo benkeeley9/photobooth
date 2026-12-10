@@ -102,7 +102,9 @@ export default function Final() {
             <button type="button" aria-label="Previous frame" onClick={() => changeFrame(-1)} disabled={busy} style={{ position: 'relative', width: '1.8em', height: '2.7em' }}>
               <Wobble name="ui/chevL" style={{ position: 'absolute', inset: 0 }} />
             </button>
-            <span className="boil-text text-center" style={{ minWidth: '9.5em' }}>frame: {frames[frameAt].name.toLowerCase()}</span>
+            {/* Fixed width (fits the longest name, "red and green stripes") so the arrows never
+                move between frames: otherwise a quick second tap misses the arrow. */}
+            <span className="boil-text text-center" style={{ width: '13em', whiteSpace: 'nowrap' }}>frame: {frames[frameAt].name.toLowerCase()}</span>
             <button type="button" aria-label="Next frame" onClick={() => changeFrame(1)} disabled={busy} style={{ position: 'relative', width: '1.8em', height: '2.7em' }}>
               <Wobble name="ui/chevR" style={{ position: 'absolute', inset: 0 }} />
             </button>
