@@ -10,7 +10,6 @@ let state = {
   mode: saved('pb.mode', 'bw'),            // 'bw' | 'color'
   frameIndex: Number(saved('pb.frame', '0')) || 0,
   sound: saved('pb.sound', '0') === '1',   // muted by default
-  eyeEdge: saved('pb.eye', 'top'),         // which screen edge the camera is on: top | left | right
   theme: saved('pb.theme', 'christmas'),   // 'plain' | 'christmas'
 };
 const listeners = new Set();
@@ -25,7 +24,6 @@ export function setBooth(patch) {
     localStorage.setItem('pb.mode', state.mode);
     localStorage.setItem('pb.frame', String(state.frameIndex));
     localStorage.setItem('pb.sound', state.sound ? '1' : '0');
-    localStorage.setItem('pb.eye', state.eyeEdge);
     localStorage.setItem('pb.theme', state.theme);
   } catch { /* private mode: settings just won't persist */ }
   listeners.forEach((fn) => fn());

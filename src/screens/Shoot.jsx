@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Wobble from '../components/Wobble.jsx';
-import EyeLevel from '../components/EyeLevel.jsx';
 import { place, stageStyle } from '../lib/stage.js';
 import { useFrames } from '../lib/frames.js';
 import { startCamera, stopCamera, grabFrame, MIRROR } from '../lib/camera.js';
@@ -79,9 +78,8 @@ export default function Shoot() {
   const slot = frame?.photos[0] || { w: 4, h: 3 };
 
   return (
-    <main className="h-full flex items-center justify-center overflow-hidden" style={{ paddingTop: '6vmin' }}>
-      <EyeLevel />
-      <div className="stage" style={stageStyle(1000, 800, '6vmin')}>
+    <main className="h-full flex items-center justify-center overflow-hidden">
+      <div className="stage" style={stageStyle(1000, 800)}>
         <Wobble name="shoot/window" style={p(100, 50, 800, 620)} />
         <div className="flex items-center justify-center" style={p(124, 74, 752, 572)}>
           <div style={{ position: 'relative', height: '100%', maxWidth: '100%', aspectRatio: `${slot.w} / ${slot.h}`, overflow: 'hidden', background: '#222' }}>

@@ -4,7 +4,6 @@ import Wobble from '../components/Wobble.jsx';
 import FrameStrip from '../components/FrameStrip.jsx';
 import Toggle from '../components/Toggle.jsx';
 import Lever from '../components/Lever.jsx';
-import EyeLevel from '../components/EyeLevel.jsx';
 import { place, stageStyle } from '../lib/stage.js';
 import { useFrames } from '../lib/frames.js';
 import { startCamera, stopCamera, cameraProblem } from '../lib/camera.js';
@@ -42,9 +41,8 @@ export default function Inside() {
   const problem = typeof camera === 'object' ? camera : null;
 
   return (
-    <main className="h-full flex items-center justify-center overflow-hidden" style={{ paddingTop: '6vmin' }}>
-      <EyeLevel />
-      <div className="stage" style={stageStyle(1000, 1000, '6vmin')}>
+    <main className="h-full flex items-center justify-center overflow-hidden">
+      <div className="stage" style={stageStyle(1000, 1000)}>
 
         {/* status screen */}
         <Wobble name="inside/screen" style={p(150, 40, 700, 110)} />
@@ -80,10 +78,6 @@ export default function Inside() {
         <div className="text-center" style={p(330, 628, 340, 30)}>
           <span className="boil-text opacity-70" style={hand(2.6)}>{frame ? `${frame.name} · ${index + 1}/${count}` : ''}</span>
         </div>
-
-        {/* eye level sign */}
-        <div className="text-center" style={p(150, 262, 170, 44)}><span className="boil-text" style={hand(4)}>eye level</span></div>
-        <Wobble name="inside/eyeArrow" style={p(160, 308, 150, 50)} />
 
         {/* price sticker */}
         <Wobble name="inside/sticker" style={{ ...p(712, 400, 140, 140), transform: 'rotate(6deg)' }} />

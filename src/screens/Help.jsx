@@ -15,8 +15,6 @@ const QA = [
    'Yes. Inside the booth, use the arrows next to the sample strip to flip through the frames before you pull the lever. You can also change it afterwards: open any strip from the gallery and use the arrows next to "frame".'],
   ['Colour or black and white?',
    'Flip the switch inside the booth before you pull the lever. Each strip can be different.'],
-  ['Where do I look?',
-   'At the "look here" arrow: it points at the camera. If it is on the wrong side, tap it to move it.'],
   ['Who can see my photos?',
    'Anyone using this booth can open the gallery. Strips stay on this iPad and are never uploaded anywhere.'],
   ['Can I delete a strip?',

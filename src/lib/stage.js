@@ -8,7 +8,7 @@ export const place = (W, H) => (x, y, w, h) => ({
 });
 
 // Sizes the stage to fit inside the screen in either orientation, keeping its shape.
-// `reserve` leaves room at the top of the screen (used for the "look here" arrow).
+// `reserve` optionally leaves room at the top of the screen.
 export const stageStyle = (W, H, reserve = '0px') => ({
   width: `min(96vw, calc((94dvh - ${reserve}) * ${W} / ${H}))`,
   aspectRatio: `${W} / ${H}`,
