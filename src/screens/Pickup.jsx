@@ -98,9 +98,6 @@ export default function Pickup() {
             </button>
           )}
         </div>
-        <div className="text-center" style={p(30, 770, 380, 60)}>
-          {strip && <span className="boil-text opacity-70" style={{ fontSize: '3.2cqw' }}>saved to gallery ✓</span>}
-        </div>
       </div>
     </main>
   );

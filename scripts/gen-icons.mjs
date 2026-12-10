@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'icons');
-const PAPER = [246, 246, 246], INK = [17, 17, 17], GREEN = [34, 197, 94];
+const PAPER = [244, 239, 228], INK = [17, 17, 17], GREEN = [34, 197, 94];
 
 function crc32(buf) {
   let c, crc = ~0;

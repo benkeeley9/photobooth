@@ -12,7 +12,7 @@ import { xmasFrames, XMAS_SLOTS } from './xmas-frames.mjs';
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const OUT = join(PUBLIC, 'drawings');
 const INK = '#111';
-const PAPER = '#f6f6f6';
+const PAPER = '#f4efe4';
 const VARIANTS = 3;
 
 // How lively the lines are. Higher = shakier. (0.6 / 0.8 is a gentle boil.)

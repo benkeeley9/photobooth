@@ -17,7 +17,7 @@ const hand = (size) => ({ fontSize: `${size}cqw` });
 export default function Inside() {
   const navigate = useNavigate();
   const frames = useFrames();
-  const { mode, frameIndex, sound } = useBooth();
+  const { mode, frameIndex } = useBooth();
   // camera: 'starting' | 'ready' | { text, hint } when something went wrong
   const [camera, setCamera] = useState('starting');
 
@@ -121,8 +121,6 @@ export default function Inside() {
         {/* corner controls */}
         <button type="button" onClick={() => { stopCamera(); navigate('/'); }} className="boil-text underline"
           style={{ ...p(20, 20, 120, 50), ...hand(2.8) }}>← out</button>
-        <button type="button" onClick={() => setBooth({ sound: !sound })} className="boil-text underline"
-          style={{ ...p(850, 20, 140, 50), ...hand(2.8) }} aria-pressed={sound}>sound: {sound ? 'on' : 'off'}</button>
       </div>
     </main>
   );

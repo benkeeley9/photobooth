@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import Wobble from './Wobble.jsx';
 import { BULBS } from '../lib/lightsGeometry.js';
 
-const PAPER = '#f6f6f6';
+const PAPER = '#f4efe4';
 const rand = (min, max) => min + Math.random() * (max - min);
 
 // Snow drifting gently down the whole screen. Each flake falls at a steady pace while

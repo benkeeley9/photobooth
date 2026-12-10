@@ -6,7 +6,7 @@ import rough from 'roughjs';
 import { STRANDS, LOOSE_END, BULBS, BULB_SCALE, wirePath } from '../src/lib/lightsGeometry.js';
 
 const gen = rough.generator();
-const INK = '#111', PAPER = '#f6f6f6', SNOW = '#ffffff';
+const INK = '#111', PAPER = '#f4efe4', SNOW = '#ffffff';
 const RED = '#d2453d', GREEN = '#2e8b57', GOLD = '#e6a817', BLUE = '#4a86d9', PINK = '#f29bb0', BROWN = '#8a5a3b', ICE = '#8fb0d2';
 const out = (d) => gen.toPaths(d).map((p) => `<path d="${p.d}" stroke="${p.stroke}" stroke-width="${p.strokeWidth}" fill="${p.fill || 'none'}"/>`).join('');
 const solid = (c) => ({ fill: c, fillStyle: 'solid' });

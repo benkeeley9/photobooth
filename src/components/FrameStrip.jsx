@@ -1,5 +1,6 @@
 // A miniature of a strip, built from the same frame.json the real compositor uses:
-// background colour, 4 photo holes (grey until there are photos) and the frame artwork.
+// background colour, 4 photo holes (grey for b&w, pastel colours for color, until there are photos) and the frame artwork.
+const PASTELS = ['#f4a3a3', '#9fc3ee', '#f5dc84', '#a6d8ae']; // pastel red, blue, yellow, green
 export default function FrameStrip({ frame, photos = [], bw = false, style, className = '' }) {
   const [W, H] = frame.size;
   const art = frame.imageUrl && (
@@ -14,7 +15,7 @@ export default function FrameStrip({ frame, photos = [], bw = false, style, clas
       {frame.photos.slice(0, 4).map((s, i) => (
         <div key={i} style={{ position: 'absolute', left: `${(s.x / W) * 100}%`, top: `${(s.y / H) * 100}%`,
                               width: `${(s.w / W) * 100}%`, height: `${(s.h / H) * 100}%`,
-                              background: bw ? '#8a8a8a' : `hsl(${28 + i * 8} 35% ${62 - i * 4}%)`, overflow: 'hidden' }}>
+                              background: bw ? '#8a8a8a' : PASTELS[i], overflow: 'hidden' }}>
           {photos[i] && <img src={photos[i]} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
         </div>
       ))}

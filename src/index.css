@@ -4,7 +4,7 @@
 
 /* Tailwind v4 theme tokens: these become classes like bg-paper, text-ink, font-hand */
 @theme {
-  --color-paper: #f6f6f6;
+  --color-paper: #f4efe4;
   --color-ink: #111111;
   --color-go: #22c55e;
   --font-hand: "Gaegu", "Comic Sans MS", cursive;
