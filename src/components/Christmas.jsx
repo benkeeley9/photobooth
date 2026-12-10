@@ -1,6 +1,6 @@
 // Everything the Christmas theme adds to the front of the booth: a doodled winter
 // wonderland. The drawings come from scripts/xmas-drawings.mjs.
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import Wobble from './Wobble.jsx';
 import { BULBS } from '../lib/lightsGeometry.js';
 
@@ -61,12 +61,26 @@ export function ChristmasDecor({ at }) {
   );
 }
 
-// IN FRONT of the booth: the snowman and a little tree.
+// IN FRONT of the booth: the snowman and a little tree, plus a tap spot over the top of
+// the big tree on the right that shows a little hand-written note with an arrow.
 export function ChristmasFront({ at }) {
+  const [taps, setTaps] = useState(0); // counting taps replays the note each time
   return (
     <>
       <Wobble name="xmas/tree" className="abs" style={at(951, 560, 198, 301)} />
       <Wobble name="xmas/snowman" className="abs" style={at(-55, 596, 190, 290)} />
+      <button type="button" aria-label="Our Christmas tree" className="abs" onClick={() => setTaps((n) => n + 1)}
+        style={at(945, 330, 240, 235)} />
+      {taps > 0 && (
+        <span key={taps} className="abs tree-note" aria-live="polite" style={at(902, 92, 130, 220)}>
+          <span className="boil-text" style={{ position: 'absolute', left: 0, top: 0, fontSize: '3.1cqw', lineHeight: 1, whiteSpace: 'nowrap' }}>
+            {/* three short lines so it fits beside the cat, even on a narrow phone */}
+            this is<br />our tree<br />treesa!
+          </span>
+          {/* the arrow swoops down and to the right, landing on the tree's star */}
+          <Wobble name="ui/swoop" style={{ position: 'absolute', left: '2%', top: '36%', width: '84%', aspectRatio: '1' }} />
+        </span>
+      )}
     </>
   );
 }

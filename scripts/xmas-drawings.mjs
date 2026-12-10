@@ -30,53 +30,56 @@ function pen(v, strokeWidth = 2.6) {
 
 // ------------------------------------------------------------ cat (sits on y = 172)
 const HEAD = 'M 52 80 C 47 60 49 40 55 20 C 66 28 75 37 81 44 C 93 40 107 40 119 44 C 125 37 134 28 145 20 C 151 40 153 60 148 80 C 146 104 124 117 100 117 C 76 117 54 104 52 80 Z';
-// Stick, drawn from a photo of the real cat: a brown tabby lying down like a loaf, front
-// paws out, tail stretched out behind, with big round yellow-green eyes, a pink nose,
-// a white chin and dark tabby stripes (the "M" on the forehead, cheek lines, banded legs).
-// He faces us with his body running off to the left, so the box reaches left of x = 0.
-const TABBY = '#a08c72', TABBY_DARK = '#6e5c48', STRIPE = '#3b3128', CREAM = '#efe6d6', EYE = '#c5b24a', NOSE = '#d98f86';
+// Stick, drawn from photos of the real cat, sitting up like the first booth cat: a grey
+// tabby with broad dark swirls on his sides (not thin rings), fine stripes on the forehead,
+// warm tan around the eyes and nose, a white chin, a pinky-tan nose, and big round eyes
+// that are mostly dark pupil inside a thin olive-yellow ring.
+const FUR = '#8a8074', FUR_DARK = '#5f574e', STRIPE = '#36312b', TAN = '#b39672', CREAM = '#eee7dc', EYE = '#bcae5f', PUPIL = '#1c1a18', NOSE = '#cf9a8a';
 function cat(v, festive) {
-  const k = pen(v, 3.4), thin = { strokeWidth: 2.2 }, stripe = { strokeWidth: 4.2, stroke: STRIPE, roughness: 0.6 };
-  const fur = (d, c = TABBY) => `<path d="${d}" fill="${c}"/>` + k.F(d, TABBY_DARK, 7, { fillWeight: 1.3 }) + k.P(d);
+  const k = pen(v, 3.4), thin = { strokeWidth: 2.2 }, stripe = { strokeWidth: 3, stroke: STRIPE, roughness: 0.5 };
+  const fur = (d, c = FUR) => `<path d="${d}" fill="${c}"/>` + k.F(d, FUR_DARK, 7, { fillWeight: 1.2 });
+  // dark markings are clipped to the shape they sit on, so they never spill past its outline
+  const clip = (id, d, inner) => `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`;
+  const blot = (d) => `<path d="${d}" fill="${STRIPE}" opacity="0.85"/>`;
   let s = '';
-  // tail, stretched out behind and curling up at the tip, with dark rings
-  const tail = 'M -48 160 C -70 166 -86 160 -90 146 C -93 134 -88 120 -80 114 C -76 112 -72 116 -75 121 C -80 130 -80 143 -72 150 C -64 154 -55 152 -46 148 Z';
-  s += fur(tail) + k.P('M -87 134 L -78 136', stripe) + k.P('M -84 148 L -76 144', stripe) + k.P('M -70 158 L -68 151', stripe);
-  // body: a long low loaf, with a lighter belly line and stripes over the back
-  const body = 'M 132 170 C 136 140 122 114 92 108 C 52 100 -4 100 -36 110 C -60 118 -68 142 -60 162 C -56 170 -48 172 -40 172 Z';
-  s += fur(body);
-  s += k.P('M -40 168 C -10 160 40 158 80 166', { ...thin, stroke: TABBY_DARK });
-  for (const x of [-38, -14, 10, 34, 58]) s += k.P(`M ${x} 106 C ${x - 7} 120 ${x - 6} 134 ${x + 2} 146`, stripe);
-  // back leg tucked in, paw peeking out at the front
-  s += fur('M -50 140 C -46 122 -20 120 -12 138 C -8 150 -14 164 -26 168 C -40 170 -52 158 -50 140 Z')
-    + fur('M -30 166 C -30 158 -8 156 -2 164 C 2 172 -6 176 -18 176 C -28 176 -31 172 -30 166 Z', CREAM)
-    + k.P('M -40 132 C -34 138 -30 146 -30 154', stripe);
-  // front paws stretched forward, striped, with light toes
-  for (const [x, w] of [[66, 30], [104, 30]]) {
-    // a soft rounded paw: narrow at the wrist, wider and round at the toes
-    s += fur(`M ${x + 3} 138 C ${x + 1} 152 ${x - 3} 164 ${x - 2} 170 C ${x} 179 ${x + w} 179 ${x + w + 2} 170 C ${x + w + 3} 164 ${x + w - 1} 152 ${x + w - 3} 138 Z`);
-    s += `<path d="M ${x} 168 C ${x + 2} 176 ${x + w - 2} 176 ${x + w} 168 C ${x + w - 6} 164 ${x + 6} 164 ${x} 168 Z" fill="${CREAM}"/>`;
-    s += k.P(`M ${x + 3} 150 C ${x + 12} 153 ${x + w - 12} 153 ${x + w - 3} 150`, stripe)
-      + k.P(`M ${x + 10} 171 L ${x + 10} 176`, thin) + k.P(`M ${x + w - 10} 171 L ${x + w - 10} 176`, thin);
+  // tail curling up at his side, with two dark bands
+  const tail = 'M 136 170 C 168 174 188 152 182 128 C 178 112 162 106 154 114 C 149 120 154 128 161 126 C 168 134 168 152 156 158 C 150 161 143 161 137 158 Z';
+  s += fur(tail) + clip('tl', tail, blot('M 172 116 L 186 124 L 182 134 L 166 126 Z') + blot('M 166 146 L 182 150 L 178 160 L 162 154 Z')) + k.P(tail);
+  // body, with broad swirls on the sides and a darker stripe down the back
+  const body = 'M 60 172 C 46 132 68 104 100 104 C 132 104 154 132 140 172 Z';
+  s += fur(body) + clip('bd', body,
+    blot('M 56 128 C 68 118 82 124 80 138 C 78 150 66 154 60 146 C 70 146 74 138 70 132 C 66 128 60 132 56 128 Z')
+    + blot('M 144 128 C 132 118 118 124 120 138 C 122 150 134 154 140 146 C 130 146 126 138 130 132 C 134 128 140 132 144 128 Z')
+    + blot('M 52 156 C 66 150 78 156 82 166 L 80 176 L 50 176 Z') + blot('M 148 156 C 134 150 122 156 118 166 L 120 176 L 150 176 Z')
+    + `<path d="M 100 104 L 100 176" stroke="${STRIPE}" stroke-width="7" opacity="0.6"/>`) + k.P(body);
+  // white chest under the chin
+  s += `<path d="M 84 118 C 88 132 112 132 116 118 Z" fill="${CREAM}"/>`;
+  // paws: grey, with a thin stripe across each
+  for (const x of [82, 102]) {
+    const paw = `M ${x} 172 C ${x} 156 ${x + 16} 156 ${x + 16} 172 Z`;
+    s += `<path d="${paw}" fill="#a39a8e"/>` + k.P(paw) + k.P(`M ${x + 3} 163 L ${x + 13} 163`, { ...stripe, strokeWidth: 2.2 });
   }
-  // head: pointy ears, round cheeks
+  // head: pointy ears with pink-tan insides
   s += fur(HEAD);
-  s += `<path d="M 60 31 C 64 36 69 41 72 46 L 61 49 Z" fill="${NOSE}" opacity="0.7"/><path d="M 140 31 C 136 36 131 41 128 46 L 139 49 Z" fill="${NOSE}" opacity="0.7"/>`;
-  // white muzzle and chin
-  s += k.P('M 82 96 C 82 86 92 84 100 89 C 108 84 118 86 118 96 C 118 110 108 116 100 116 C 92 116 82 110 82 96 Z', { ...solid(CREAM), strokeWidth: 0 , stroke: 'none' });
-  // tabby markings: the M on the forehead and lines on the cheeks
-  s += k.P('M 86 56 L 91 44 L 100 54 L 109 44 L 114 56', stripe) + k.P('M 100 54 L 100 40', stripe);
-  s += k.P('M 54 70 L 66 73', stripe) + k.P('M 55 84 L 66 83', stripe) + k.P('M 146 70 L 134 73', stripe) + k.P('M 145 84 L 134 83', stripe);
-  // round eyes: yellow-green with big dark pupils and one small shine each
+  s += `<path d="M 59 30 C 63 34 68 40 71 45 L 60 48 Z" fill="${NOSE}" opacity="0.75"/><path d="M 141 30 C 137 34 132 40 129 45 L 140 48 Z" fill="${NOSE}" opacity="0.75"/>`;
+  s += clip('hd', HEAD,
+    // warm tan around the eyes and down the nose, white muzzle and chin
+    `<path d="M 66 70 C 70 60 90 60 100 68 C 110 60 130 60 134 70 C 134 84 118 92 100 92 C 82 92 66 84 66 70 Z" fill="${TAN}" opacity="0.8"/>`
+    + `<path d="M 82 98 C 82 88 92 86 100 91 C 108 86 118 88 118 98 C 118 112 108 118 100 118 C 92 118 82 112 82 98 Z" fill="${CREAM}"/>`
+    // fine forehead stripes, and lines sweeping back from the eyes
+    + [86, 93, 100, 107, 114].map((x, i) => `<path d="M ${x} ${i === 2 ? 40 : 44} C ${x - 1} 50 ${x + (x - 100) * 0.1} 56 ${x} 60" stroke="${STRIPE}" stroke-width="${i === 2 ? 3.4 : 2.6}" fill="none" stroke-linecap="round"/>`).join('')
+    + `<path d="M 66 80 C 60 80 56 78 52 74 M 64 88 C 58 90 54 90 50 88 M 134 80 C 140 80 144 78 148 74 M 136 88 C 142 90 146 90 150 88" stroke="${STRIPE}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`);
+  s += k.P(HEAD);
+  // big round eyes: mostly dark pupil in a thin olive ring, with one shine
   for (const x of [80, 120]) {
-    s += k.C(x, 74, 22, { ...solid(EYE), strokeWidth: 2.6, roughness: 0.4 });
-    s += `<circle cx="${x}" cy="75" r="7.2" fill="${STRIPE}"/><circle cx="${x + 2.6}" cy="71" r="2.3" fill="#fff"/>`;
+    s += k.C(x, 76, 23, { ...solid(EYE), strokeWidth: 2.6, roughness: 0.4 });
+    s += `<circle cx="${x}" cy="76" r="8.6" fill="${PUPIL}"/><circle cx="${x + 3}" cy="72" r="2.4" fill="#fff"/>`;
   }
-  s += k.P('M 95 90 L 105 90 L 100 96 Z', { ...solid(NOSE), roughness: 0.4, strokeWidth: 2.2 });
-  s += k.P('M 100 96 L 100 100', thin) + k.P('M 100 100 C 97 105 91 105 89 101', thin) + k.P('M 100 100 C 103 105 109 105 111 101', thin);
+  s += k.P('M 95 91 L 105 91 L 100 97 Z', { ...solid(NOSE), roughness: 0.4, strokeWidth: 2.2 });
+  s += k.P('M 100 97 L 100 101', thin) + k.P('M 100 101 C 97 106 91 106 89 102', thin) + k.P('M 100 101 C 103 106 109 106 111 102', thin);
   // three long whiskers a side
-  s += k.L(84, 96, 44, 86, thin) + k.L(84, 100, 40, 100, thin) + k.L(84, 104, 44, 114, thin);
-  s += k.L(116, 96, 156, 86, thin) + k.L(116, 100, 160, 100, thin) + k.L(116, 104, 156, 114, thin);
+  s += k.L(84, 97, 44, 87, thin) + k.L(84, 101, 40, 101, thin) + k.L(84, 105, 44, 115, thin);
+  s += k.L(116, 97, 156, 87, thin) + k.L(116, 101, 160, 101, thin) + k.L(116, 105, 156, 115, thin);
   if (festive) {
     // plaid bow tie: red, with green lines crossing both ways (drawn, then shrunk a little)
     let tie = '';
@@ -187,8 +190,8 @@ function flake(v) {
 
 // name -> { box: [x, y, width, height] of the drawing's coordinate window, draw(variant) }
 export const xmasDrawings = {
-  'outside/cat': { box: [-96, -50, 296, 230], draw: (v) => cat(v, false) },
-  'xmas/cat': { box: [-96, -50, 296, 230], draw: (v) => cat(v, true) },
+  'outside/cat': { box: [0, -50, 200, 224], draw: (v) => cat(v, false) },
+  'xmas/cat': { box: [0, -50, 200, 224], draw: (v) => cat(v, true) },
   'xmas/lights': { box: [-10, -10, 940, 180], draw: lights },
   'xmas/tree': { box: [-10, 0, 220, 335], draw: tree },
   'xmas/snowcaps': { box: [40, -10, 920, 240], draw: snowcaps },

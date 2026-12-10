@@ -102,7 +102,7 @@ export default function Outside() {
         )}
 
         {/* the cat sits on the roof, right of the sign */}
-        <Cat festive={xmas} style={at(683, 38, 207, 161)} />
+        <Cat festive={xmas} style={at(750, 38, 140, 157)} />
         {xmas && <ChristmasFront at={at} />}
 
         <button type="button" onClick={() => navigate('/help')} aria-label="Help and settings" className="abs" style={at(820, 742, 80, 80)}>

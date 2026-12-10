@@ -150,6 +150,11 @@ const drawings = {
 
   // ---- shared UI bits
   'ui/button': { w: 260, h: 90, stretch: true, shapes: [rect(6, 6, 248, 78, filled)] },
+  // a curvy arrow sweeping down and to the right (points from a label to the tree)
+  'ui/swoop': { w: 120, h: 120, shapes: [curve([[10, 12], [52, 22], [84, 52], [100, 104]]), poly([[80, 90], [100, 108], [110, 82]])] },
+  // speech bubble with its tail at the bottom right, pointing down at whoever is talking
+  'ui/speech': { w: 220, h: 120, stretch: true, shapes: [path(
+    'M 26 8 H 194 Q 212 8 212 26 V 66 Q 212 84 194 84 H 186 L 204 114 L 160 84 H 26 Q 8 84 8 66 V 26 Q 8 8 26 8 Z', filled)] },
   // settings gear: a toothed wheel with a hole in the middle
   'ui/gear': {
     w: 90, h: 90,
