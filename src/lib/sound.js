@@ -1,4 +1,4 @@
-// Small synthesized sound effects, plus one recorded file for the cat's meow. Off unless the sound switch is on.
+// Small synthesized sound effects, plus two recorded files (the cat's meow and the lever). Off unless the sound switch is on.
 // Web Audio needs a tap before it may play, so the first sound after a tap "unlocks" it.
 import { getBooth } from '../state/booth.js';
 
@@ -26,29 +26,35 @@ function noise(ac, seconds, volume, start = 0, filterHz = 0) {
   src.start(ac.currentTime + start);
 }
 
-// The cat's meow is a real recording (public/sounds/meow.mp3), trimmed and cleaned up.
-// The file is downloaded once and decoded into an AudioBuffer, Web Audio's in-memory
-// copy of a sound, so every later tap plays instantly.
-let meowBytes = null, meowBuffer = null, meowLoading = null;
-const fetchMeow = () => (meowBytes ??= fetch('/sounds/meow.mp3').then((r) => r.arrayBuffer()).catch(() => { meowBytes = null; return null; }));
-function loadMeow(ac) {
-  meowLoading ??= fetchMeow()
+// Two sounds are real recordings in public/sounds, trimmed and cleaned up: the cat's
+// meow and the lever's ratchet. Each file is downloaded once and decoded into an
+// AudioBuffer, Web Audio's in-memory copy of a sound, so every later play is instant.
+const samples = {};   // name -> { bytes, buffer, loading }
+const sample = (name) => (samples[name] ??= { bytes: null, buffer: null, loading: null });
+const fetchSample = (name) => {
+  const s = sample(name);
+  return (s.bytes ??= fetch(`/sounds/${name}.mp3`).then((r) => r.arrayBuffer()).catch(() => { s.bytes = null; return null; }));
+};
+function loadSample(ac, name) {
+  const s = sample(name);
+  s.loading ??= fetchSample(name)
     // decoding uses up the bytes it is given, so hand it a copy; the callback form is
     // what older iPad Safari understands
     .then((data) => new Promise((ok, fail) => ac.decodeAudioData(data.slice(0), ok, fail)))
-    .then((buf) => { meowBuffer = buf; return buf; })
-    .catch(() => { meowLoading = null; return null; });
-  return meowLoading;
+    .then((buf) => { s.buffer = buf; return buf; })
+    .catch(() => { s.loading = null; return null; });
+  return s.loading;
 }
-function meow(ac) {
+function playSample(ac, name, volume) {
   const go = (buf) => {
     if (!buf) return;
     const src = ac.createBufferSource(); src.buffer = buf;
-    const gain = ac.createGain(); gain.gain.value = 0.9;
+    const gain = ac.createGain(); gain.gain.value = volume;
     src.connect(gain).connect(ac.destination);
     src.start();
   };
-  if (meowBuffer) go(meowBuffer); else loadMeow(ac).then(go);
+  const s = sample(name);
+  if (s.buffer) go(s.buffer); else loadSample(ac, name).then(go);
 }
 
 // A mechanical camera shutter, built from scratch: "ka" (the shutter opening) then
@@ -96,13 +102,14 @@ export function play(name, force = false) {
   if (name === 'shutter') shutter(ac);
   if (name === 'click') beep(ac, 180, 0.06, 0.25);
   if (name === 'tick') beep(ac, 660, 0.07, 0.12);
-  if (name === 'clunk') { beep(ac, 90, 0.16, 0.4); noise(ac, 0.1, 0.3, 0, 900); }
   if (name === 'whirr') noise(ac, 2.0, 0.18, 0, 500);
-  if (name === 'meow') meow(ac);
+  if (name === 'meow') playSample(ac, 'meow', 0.9);
+  if (name === 'lever') playSample(ac, 'lever', 0.8);
 }
 
 // Call from a tap handler to make sure later (timer-driven) sounds are allowed.
 export const unlockSound = () => { if (getBooth().sound) audio(); };
 
-// Fetch the meow ahead of time (called when the cat first appears) so the first tap is instant.
-export const preloadMeow = () => { fetchMeow(); };
+// Fetch a recording ahead of time (when the cat or lever first appears) so the first play is instant.
+export const preloadMeow = () => { fetchSample('meow'); };
+export const preloadLever = () => { fetchSample('lever'); };

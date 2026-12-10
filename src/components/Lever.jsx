@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Wobble from './Wobble.jsx';
-import { play, unlockSound } from '../lib/sound.js';
+import { play, preloadLever, unlockSound } from '../lib/sound.js';
 
 const TRACK_H = 370;   // drawing units (see inside/leverTrack in gen-drawings.mjs)
 const TRAVEL = 262;    // how far the knob can slide, in the same units
@@ -13,6 +13,7 @@ export default function Lever({ onPull, disabled, style }) {
   const [dragging, setDragging] = useState(false);
   const drag = useRef(null);                     // remembers where the finger started
   const box = useRef(null);
+  useEffect(preloadLever, []);                   // fetch the ratchet sound before the first pull
 
   // Pointer events cover finger, Apple Pencil and mouse with one set of handlers.
   const down = (e) => {
@@ -34,7 +35,7 @@ export default function Lever({ onPull, disabled, style }) {
     setDragging(false);
     const fired = progress >= TRIGGER;
     setProgress(0);
-    if (fired) { play('clunk'); onPull?.(); }
+    if (fired) { play('lever'); onPull?.(); }
   };
 
   return (
