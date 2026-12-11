@@ -55,13 +55,42 @@ export function stopCamera() {
   clearInterval(fakeTimer); fakeTimer = null;
 }
 
-// Copies the current video picture onto a canvas at the camera's full resolution.
-export function grabFrame(video) {
+// The part of the camera picture that ends up in a photo, in camera pixels (as seen in the
+// mirrored preview). Starts from the saved crop (or the whole picture), then trims it to
+// the photo shape `aspect` (width / height), keeping it centred.
+export function visibleRect(vw, vh, crop, aspect) {
+  const c = crop || { x: 0, y: 0, w: 1, h: 1 };
+  let x = c.x * vw, y = c.y * vh, w = c.w * vw, h = c.h * vh;
+  if (aspect) {
+    if (w / h > aspect) { const nw = h * aspect; x += (w - nw) / 2; w = nw; }
+    else { const nh = w / aspect; y += (h - nh) / 2; h = nh; }
+  }
+  return { x, y, w, h };
+}
+
+// CSS that zooms a <video> (inside a box of the photo's shape, with overflow hidden) so
+// that only `rect` shows: the video is made bigger than the box and shifted, like a crop.
+export function zoomStyle(vw, vh, rect) {
+  return {
+    position: 'absolute', maxWidth: 'none', objectFit: 'fill',
+    width: `${(vw / rect.w) * 100}%`, height: `${(vh / rect.h) * 100}%`,
+    left: `${(-rect.x / rect.w) * 100}%`, top: `${(-rect.y / rect.h) * 100}%`,
+  };
+}
+
+// Copies part of the current video picture (`rect`, from visibleRect) onto a canvas at the
+// camera's full resolution. With no rect it copies the whole picture.
+export function grabFrame(video, rect) {
+  const vw = video.videoWidth, vh = video.videoHeight;
+  const r = rect || { x: 0, y: 0, w: vw, h: vh };
   const c = document.createElement('canvas');
-  c.width = video.videoWidth; c.height = video.videoHeight;
+  c.width = Math.round(r.w); c.height = Math.round(r.h);
   const ctx = c.getContext('2d');
+  // rect is measured in the mirrored picture; in the camera's own picture that area sits
+  // the same distance from the other side
+  const sx = MIRROR ? vw - r.x - r.w : r.x;
   if (MIRROR) { ctx.translate(c.width, 0); ctx.scale(-1, 1); }
-  ctx.drawImage(video, 0, 0, c.width, c.height);
+  ctx.drawImage(video, sx, r.y, r.w, r.h, 0, 0, c.width, c.height);
   return c;
 }
 

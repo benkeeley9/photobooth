@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Wobble from '../components/Wobble.jsx';
 import { place, stageStyle } from '../lib/stage.js';
 import { useFrames } from '../lib/frames.js';
-import { startCamera, stopCamera, grabFrame, MIRROR } from '../lib/camera.js';
+import { startCamera, stopCamera, grabFrame, visibleRect, zoomStyle, MIRROR } from '../lib/camera.js';
 import { useBooth, setShots } from '../state/booth.js';
 import { play } from '../lib/sound.js';
 
@@ -28,7 +28,9 @@ function pickCheers(n) {
 export default function Shoot() {
   const navigate = useNavigate();
   const frames = useFrames();
-  const { mode, frameIndex } = useBooth();
+  const { mode, frameIndex, crop } = useBooth();
+  const [size, setSize] = useState(null);     // the camera picture's [width, height], once known
+  const view = useRef({});                   // latest crop + photo shape, read by the picture-taking loop
   const video = useRef(null);            // a ref gives us the real <video> element
   const [count, setCount] = useState(null);   // 3, 2, 1 or null
   const [taken, setTaken] = useState(0);
@@ -45,6 +47,7 @@ export default function Shoot() {
       v.srcObject = stream;                 // plug the live camera into the <video>
       await v.play().catch(() => {});
       while (!v.videoWidth && !cancelled) await wait(50); // wait for the first picture
+      setSize([v.videoWidth, v.videoHeight]);
       await wait(1400);
 
       const photos = [];
@@ -57,7 +60,8 @@ export default function Shoot() {
         }
         if (cancelled) return;
         setCount(null);
-        photos.push(grabFrame(v));          // take the picture
+        // take the picture: just the cropped part the preview shows
+        photos.push(grabFrame(v, visibleRect(v.videoWidth, v.videoHeight, view.current.crop, view.current.aspect)));
         setFlash((f) => f + 1); play('shutter');
         setTaken(i + 1);
         setNote(i + 1 < SHOTS ? cheers[i] : 'all done!');
@@ -75,6 +79,9 @@ export default function Shoot() {
   // so what you see is what gets printed.
   const frame = frames?.length ? frames[((frameIndex % frames.length) + frames.length) % frames.length] : null;
   const slot = frame?.photos[0] || { w: 4, h: 3 };
+  view.current = { crop, aspect: slot.w / slot.h };
+  // once the camera size is known, zoom the preview into the saved crop
+  const zoom = size ? zoomStyle(size[0], size[1], visibleRect(size[0], size[1], crop, slot.w / slot.h)) : null;
 
   return (
     <main className="h-full flex items-center justify-center overflow-hidden">
@@ -84,7 +91,7 @@ export default function Shoot() {
           <div style={{ position: 'relative', height: '100%', maxWidth: '100%', aspectRatio: `${slot.w} / ${slot.h}`, overflow: 'hidden', background: '#222' }}>
             {/* playsInline stops iPhone/iPad Safari from going full-screen; muted lets it autoplay */}
             <video ref={video} playsInline muted autoPlay
-              style={{ width: '100%', height: '100%', objectFit: 'cover',
+              style={{ ...(zoom || { width: '100%', height: '100%', objectFit: 'cover' }),
                        transform: MIRROR ? 'scaleX(-1)' : 'none',
                        filter: mode === 'bw' ? 'grayscale(1) contrast(1.1)' : 'none' }} />
             {count !== null && (

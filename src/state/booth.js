@@ -6,11 +6,18 @@ const saved = (key, fallback) => {
   try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
 };
 
+// The camera crop is stored as fractions of the camera picture, e.g. { x: 0.2, y: 0.1, w: 0.5, h: 0.5 }.
+// null means "use the whole picture". JSON.stringify/parse turn it into text and back for storage.
+const savedCrop = () => {
+  try { const c = JSON.parse(saved('pb.crop', 'null')); return c && c.w > 0 && c.h > 0 ? c : null; } catch { return null; }
+};
+
 let state = {
   mode: saved('pb.mode', 'bw'),            // 'bw' | 'color'
   frameIndex: Number(saved('pb.frame', '0')) || 0,
   sound: saved('pb.sound', '0') === '1',   // muted by default
   theme: saved('pb.theme', 'christmas'),   // 'plain' | 'christmas'
+  crop: savedCrop(),                       // camera zoom/crop, set once in settings
 };
 const listeners = new Set();
 
@@ -25,6 +32,7 @@ export function setBooth(patch) {
     localStorage.setItem('pb.frame', String(state.frameIndex));
     localStorage.setItem('pb.sound', state.sound ? '1' : '0');
     localStorage.setItem('pb.theme', state.theme);
+    localStorage.setItem('pb.crop', JSON.stringify(state.crop));
   } catch { /* private mode: settings just won't persist */ }
   listeners.forEach((fn) => fn());
 }
