@@ -148,7 +148,7 @@ function snowCap(k, x0, x1, y, n, lift) {
   return k.P(d + ' Z', solid(SNOW));
 }
 const snowcaps = (v) => { const k = pen(v); return snowCap(k, 60, 700, 30, 9, 24) + snowCap(k, 702, 940, 192, 4, 16); };
-const ground = (v) => pen(v).P('M -260 880 C -160 842 -60 872 40 852 C 130 836 170 878 250 856 C 380 832 470 884 610 858 C 740 836 860 880 960 852 C 1040 836 1140 870 1260 846 L 1260 960 L -260 960 Z', solid(SNOW));
+const ground = (v) => pen(v).P('M -260 880 C -160 842 -60 872 40 852 C 130 836 170 878 250 856 C 360 834 440 876 540 876 C 620 876 700 880 790 876 C 860 872 900 860 960 852 C 1040 836 1140 870 1260 846 L 1260 960 L -260 960 Z', solid(SNOW));
 
 function stockings(v) {
   const k = pen(v), thin = { strokeWidth: 1.8 };
