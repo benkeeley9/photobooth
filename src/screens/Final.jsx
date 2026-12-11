@@ -112,7 +112,7 @@ export default function Final() {
         <div className="flex flex-col items-center" style={{ gap: '2.2vmin' }}>
           <Wobble name="final/scissors" style={{ width: '6em', height: '4.15em' }} />
           <span className="boil-text" style={{ fontSize: '1.7em' }}>here's your strip!</span>
-          <span className="boil-text opacity-70">saved to the gallery ✓</span>
+          <span className="boil-text opacity-70 text-center">saved ✓<br /><span style={{ fontSize: '0.85em' }}>a new frame saves over this one</span></span>
           <DoodleButton onClick={share} style={{ fontSize: '1.25em' }}>send me this!</DoodleButton>
           <span className="boil-text opacity-70" style={{ fontSize: '0.85em', minHeight: '1em' }}>{note}</span>
           <DoodleButton onClick={() => navigate('/gallery')} style={{ minWidth: '9.5em' }}>view gallery</DoodleButton>

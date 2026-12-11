@@ -50,7 +50,6 @@ export default function Shoot() {
       const photos = [];
       const cheers = pickCheers(SHOTS - 1);
       for (let i = 0; i < SHOTS; i++) {
-        setNote(`photo ${i + 1} of ${SHOTS}`);
         for (const n of [3, 2, 1]) {
           if (cancelled) return;
           setCount(n); play('tick');

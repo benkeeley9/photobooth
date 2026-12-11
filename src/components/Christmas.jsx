@@ -72,13 +72,13 @@ export function ChristmasFront({ at }) {
       <button type="button" aria-label="Our Christmas tree" className="abs" onClick={() => setTaps((n) => n + 1)}
         style={at(945, 330, 240, 235)} />
       {taps > 0 && (
-        <span key={taps} className="abs tree-note" aria-live="polite" style={at(902, 92, 130, 220)}>
+        <span key={taps} className="abs tree-note" aria-live="polite" style={at(930, 80, 130, 230)}>
           <span className="boil-text" style={{ position: 'absolute', left: 0, top: 0, fontSize: '3.1cqw', lineHeight: 1, whiteSpace: 'nowrap' }}>
             {/* three short lines so it fits beside the cat, even on a narrow phone */}
             this is<br />our tree<br />treesa!
           </span>
           {/* the arrow swoops down and to the right, landing on the tree's star */}
-          <Wobble name="ui/swoop" style={{ position: 'absolute', left: '2%', top: '36%', width: '84%', aspectRatio: '1' }} />
+          <Wobble name="ui/swoop" style={{ position: 'absolute', left: '18%', top: '44%', width: '76%', aspectRatio: '1' }} />
         </span>
       )}
     </>
