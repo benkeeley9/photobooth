@@ -8,6 +8,7 @@ import { useFrames } from '../lib/frames.js';
 import { shareStrip } from '../lib/share.js';
 import { stopCamera } from '../lib/camera.js';
 import { useIdle } from '../lib/useIdle.js';
+import { fetchCloudStrip } from '../lib/cloud.js';
 
 export default function Final() {
   const { id } = useParams();           // the :id part of the address /strip/:id
@@ -30,7 +31,9 @@ export default function Final() {
   useEffect(() => {
     stopCamera();
     let alive = true;
-    getStrip(id).then((rec) => {
+    // This iPad's copy first; otherwise the cloud (a strip taken on another device, or
+    // after Safari's data was cleared).
+    getStrip(id).then((rec) => rec || fetchCloudStrip(id)).then((rec) => {
       if (!alive) return;
       setStrip(rec || null);
       if (rec) { urlRef.current = URL.createObjectURL(rec.blob); setUrl(urlRef.current); }
@@ -94,7 +97,8 @@ export default function Final() {
             style={{ maxHeight: '76dvh', maxWidth: '36vw', boxShadow: '0 0 0 1px rgba(17,17,17,.5), 0.6vmin 0.8vmin 0 rgba(17,17,17,.12)',
                      transform: 'rotate(-1.5deg)', WebkitTouchCallout: 'default', userSelect: 'auto', WebkitUserSelect: 'auto' }} />
           {/* change the frame of this strip, any time */}
-          {count > 1 && (
+          {/* Only for strips on this iPad: a cloud-only strip has no record of its frame. */}
+          {count > 1 && !strip.cloudOnly && (
             <div className="flex items-center" style={{ gap: '0.4em', fontSize: '0.85em', opacity: busy ? 0.5 : 1 }}>
               <button type="button" aria-label="Previous frame" onClick={() => changeFrame(-1)} disabled={busy} style={{ position: 'relative', width: '1.8em', height: '2.7em' }}>
                 <Wobble name="ui/chevL" style={{ position: 'absolute', inset: 0 }} />
@@ -112,7 +116,7 @@ export default function Final() {
         <div className="flex flex-col items-center" style={{ gap: '2.2vmin' }}>
           <Wobble name="final/scissors" style={{ width: '6em', height: '4.15em' }} />
           <span className="boil-text" style={{ fontSize: '1.7em' }}>here's your strip!</span>
-          <span className="boil-text opacity-70 text-center">saved ✓<br /><span style={{ fontSize: '0.85em' }}>a new frame saves over this one</span></span>
+          <span className="boil-text opacity-70 text-center">saved ✓{!strip.cloudOnly && <><br /><span style={{ fontSize: '0.85em' }}>a new frame saves over this one</span></>}</span>
           <DoodleButton onClick={share} style={{ fontSize: '1.25em' }}>send me this!</DoodleButton>
           <span className="boil-text opacity-70" style={{ fontSize: '0.85em', minHeight: '1em' }}>{note}</span>
           <DoodleButton onClick={() => navigate('/gallery')} style={{ minWidth: '9.5em' }}>view gallery</DoodleButton>

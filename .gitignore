@@ -9,3 +9,5 @@ dist/
 public/drawings/
 # photos pulled down by npm run download-strips
 strips-download/
+# private dev roadmap
+ROADMAP.md

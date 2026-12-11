@@ -4,6 +4,15 @@ import DoodleButton from '../components/DoodleButton.jsx';
 import { listStrips } from '../lib/storage.js';
 import { needsBackup } from '../lib/backup.js';
 import { stopCamera } from '../lib/camera.js';
+import { listCloudStrips, lastCloudList, cloudImageUrl } from '../lib/cloud.js';
+
+// Every strip: the cloud ones plus this iPad's. A strip that is on this iPad uses its local
+// copy (no download, and it shows a frame change before the backup catches up).
+function merge(local, cloud) {
+  const mine = new Set(local.map((s) => s.id));
+  const others = (cloud || []).filter((s) => !mine.has(s.id)).map((s) => ({ ...s, url: cloudImageUrl(s) }));
+  return [...local, ...others].sort((a, b) => b.createdAt - a.createdAt);
+}
 
 export default function Gallery() {
   const navigate = useNavigate();
@@ -19,15 +28,27 @@ export default function Gallery() {
     return () => { window.removeEventListener('pb:backup-progress', count); window.removeEventListener('pb:strips-changed', count); };
   }, []);
 
+  const [offline, setOffline] = useState(false); // couldn't reach the cloud: showing this iPad's strips only
+
   useEffect(() => {
     stopCamera();
     let alive = true, urls = [];
-    listStrips().then((list) => {
+    (async () => {
+      const local = await listStrips().catch(() => []);
       if (!alive) return;
-      const withUrls = list.map((s) => ({ ...s, url: URL.createObjectURL(s.blob) }));
+      const withUrls = local.map((s) => ({ ...s, url: URL.createObjectURL(s.blob) }));
       urls = withUrls.map((s) => s.url);
-      setStrips(withUrls);
-    }).catch(() => alive && setStrips([]));
+      // Show straight away with what we have (the list from earlier this session, if any)...
+      const cached = lastCloudList();
+      if (cached) setStrips(merge(withUrls, cached));
+      // ...then fetch the latest list in the background and add anything new.
+      try {
+        const cloud = await listCloudStrips();
+        if (alive) { setStrips(merge(withUrls, cloud)); setOffline(false); }
+      } catch {
+        if (alive) { setStrips((cur) => cur ?? merge(withUrls, null)); setOffline(!cached); }
+      }
+    })();
     // free the temporary image addresses when leaving the screen
     return () => { alive = false; urls.forEach((u) => URL.revokeObjectURL(u)); };
   }, []);
@@ -40,6 +61,7 @@ export default function Gallery() {
         <span className="boil-text opacity-70" style={{ fontSize: '0.85em', textAlign: 'right' }}>
           {strips ? `${strips.length} strip${strips.length === 1 ? '' : 's'}` : ''}
           {strips?.length > 0 && <><br />{waiting ? `${waiting} waiting to back up` : <>all backed up <span style={{ position: 'relative', top: '0.18em' }}>☁</span></>}</>}
+          {offline && <><br />offline: only this iPad's strips</>}
         </span>
       </div>
 
