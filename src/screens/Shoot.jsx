@@ -53,7 +53,7 @@ export default function Shoot() {
         for (const n of [3, 2, 1]) {
           if (cancelled) return;
           setCount(n); play('tick');
-          await wait(1000);
+          await wait(1250);   // a little over a second, so each number can be read
         }
         if (cancelled) return;
         setCount(null);

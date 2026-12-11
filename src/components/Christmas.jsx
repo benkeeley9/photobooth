@@ -66,7 +66,8 @@ export function ChristmasFront({ at }) {
   const [taps, setTaps] = useState(0); // counting taps replays the note each time
   return (
     <>
-      <Wobble name="xmas/ground" className="abs" style={{ ...at(-260, 830, 1520, 130), pointerEvents: 'none' }} />
+      {/* raised a little so its wavy top always sits above the booth's bottom line (y 852) */}
+      <Wobble name="xmas/ground" className="abs" style={{ ...at(-260, 794, 1520, 130), pointerEvents: 'none' }} />
       <Wobble name="xmas/tree" className="abs" style={at(951, 560, 198, 301)} />
       <Wobble name="xmas/snowman" className="abs" style={at(-55, 596, 190, 290)} />
       <button type="button" aria-label="Our Christmas tree" className="abs" onClick={() => setTaps((n) => n + 1)}

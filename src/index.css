@@ -45,10 +45,10 @@ html[data-boil="2"] .boil-text { transform: translate(-0.01em, 0.012em) rotate(0
 /* The little strips in the booth window rattle on the same beat. `translate` and `rotate`
    add on top of each strip's own tilt (set with `transform`), and odd/even strips move
    opposite ways so they don't all shift together. */
-html[data-boil="1"] .rattle { translate: 0.08cqw -0.06cqw; rotate: 0.7deg; }
-html[data-boil="2"] .rattle { translate: -0.07cqw 0.07cqw; rotate: -0.6deg; }
-html[data-boil="1"] .rattle:nth-child(even) { translate: -0.07cqw 0.05cqw; rotate: -0.7deg; }
-html[data-boil="2"] .rattle:nth-child(even) { translate: 0.06cqw -0.07cqw; rotate: 0.5deg; }
+html[data-boil="1"] .rattle { translate: 0.04cqw -0.03cqw; rotate: 0.3deg; }
+html[data-boil="2"] .rattle { translate: -0.035cqw 0.035cqw; rotate: -0.25deg; }
+html[data-boil="1"] .rattle:nth-child(even) { translate: -0.035cqw 0.025cqw; rotate: -0.3deg; }
+html[data-boil="2"] .rattle:nth-child(even) { translate: 0.03cqw -0.035cqw; rotate: 0.2deg; }
 
 /* A scene is a fixed-aspect stage. cqw units below mean "% of the stage width",
    so text and overlays scale with the drawing on any screen size. */

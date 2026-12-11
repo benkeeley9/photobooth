@@ -191,8 +191,8 @@ function flake(v) {
 
 // name -> { box: [x, y, width, height] of the drawing's coordinate window, draw(variant) }
 export const xmasDrawings = {
-  'outside/cat': { box: [0, -50, 200, 224], draw: (v) => cat(v, false) },
-  'xmas/cat': { box: [0, -50, 200, 224], draw: (v) => cat(v, true) },
+  'outside/cat': { box: [0, -50, 200, 232], draw: (v) => cat(v, false) },
+  'xmas/cat': { box: [0, -50, 200, 232], draw: (v) => cat(v, true) },
   'xmas/lights': { box: [-10, -10, 940, 180], draw: lights },
   'xmas/tree': { box: [-10, 0, 220, 335], draw: tree },
   'xmas/snowcaps': { box: [40, -10, 920, 240], draw: snowcaps },
