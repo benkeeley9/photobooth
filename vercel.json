@@ -3,7 +3,7 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/((?!assets/|drawings/|frames/|icons/|manifest.webmanifest).*)", "destination": "/index.html" }],
+  "rewrites": [{ "source": "/((?!api/|assets/|drawings/|frames/|icons/|manifest.webmanifest).*)", "destination": "/index.html" }],
   "headers": [
     { "source": "/(.*)", "headers": [{ "key": "Permissions-Policy", "value": "camera=(self)" }] },
     { "source": "/index.html", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },

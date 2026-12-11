@@ -2,11 +2,22 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DoodleButton from '../components/DoodleButton.jsx';
 import { listStrips } from '../lib/storage.js';
+import { needsBackup } from '../lib/backup.js';
 import { stopCamera } from '../lib/camera.js';
 
 export default function Gallery() {
   const navigate = useNavigate();
   const [strips, setStrips] = useState(null); // null = loading
+  const [waiting, setWaiting] = useState(0);    // strips not yet backed up to the cloud
+
+  // Keep the backup count fresh while the gallery is open.
+  useEffect(() => {
+    const count = () => listStrips().then((l) => setWaiting(l.filter(needsBackup).length)).catch(() => {});
+    count();
+    window.addEventListener('pb:backup-progress', count);
+    window.addEventListener('pb:strips-changed', count);
+    return () => { window.removeEventListener('pb:backup-progress', count); window.removeEventListener('pb:strips-changed', count); };
+  }, []);
 
   useEffect(() => {
     stopCamera();
@@ -28,6 +39,7 @@ export default function Gallery() {
         <span className="font-sign font-light" style={{ fontSize: '2em', letterSpacing: '0.12em' }}>GALLERY</span>
         <span className="boil-text opacity-70" style={{ fontSize: '0.85em', textAlign: 'right' }}>
           {strips ? `${strips.length} strip${strips.length === 1 ? '' : 's'}` : ''}
+          {strips?.length > 0 && <><br />{waiting ? `${waiting} waiting to back up` : 'all backed up ☁'}</>}
         </span>
       </div>
 
