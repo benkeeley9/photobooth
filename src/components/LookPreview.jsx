@@ -25,7 +25,7 @@ export default function LookPreview({ video, rect, mode, look, style }) {
         const ctx = c.getContext('2d', { willReadFrequently: true });
         drawVisible(ctx, v, r, WIDTH, H);
         const data = ctx.getImageData(0, 0, WIDTH, H);
-        applyLook(data.data, t);
+        applyLook(data.data, t, WIDTH, H);
         ctx.putImageData(data, 0, 0);
       }
       id = requestAnimationFrame(draw); // run again on the next screen refresh
