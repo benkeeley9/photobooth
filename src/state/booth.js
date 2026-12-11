@@ -19,6 +19,7 @@ let state = {
   sound: saved('pb.sound', '0') === '1',   // muted by default
   theme: saved('pb.theme', 'christmas'),   // 'plain' | 'christmas'
   crop: savedCrop(),                       // camera zoom/crop, set once in settings
+  zoom: Number(saved('pb.zoom', '0')) || null, // the camera's own zoom, if the browser allows it
   look: (() => { try { return withDefaults(JSON.parse(saved('pb.look2', 'null'))); } catch { return withDefaults(null); } })(), // photo tones + grain
 };
 const listeners = new Set();
@@ -35,6 +36,7 @@ export function setBooth(patch) {
     localStorage.setItem('pb.sound', state.sound ? '1' : '0');
     localStorage.setItem('pb.theme', state.theme);
     localStorage.setItem('pb.crop', JSON.stringify(state.crop));
+    localStorage.setItem('pb.zoom', String(state.zoom || 0));
     localStorage.setItem('pb.look2', JSON.stringify(state.look));
   } catch { /* private mode: settings just won't persist */ }
   listeners.forEach((fn) => fn());

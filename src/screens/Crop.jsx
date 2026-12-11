@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DoodleButton from '../components/DoodleButton.jsx';
-import { startCamera, stopCamera, cameraProblem, visibleRect, MIRROR } from '../lib/camera.js';
+import { startCamera, stopCamera, cameraProblem, visibleRect, zoomRange, setZoom, MIRROR } from '../lib/camera.js';
 import { getBooth, setBooth } from '../state/booth.js';
 
 // Settings screen for zooming the camera in: shows the whole live camera picture with a
@@ -25,6 +25,8 @@ export default function Crop() {
   const [size, setSize] = useState(null);       // camera picture [width, height]
   const [rect, setRect] = useState(null);       // the crop box, as fractions of the picture
   const [problem, setProblem] = useState(null);
+  const [range, setRange] = useState(null);     // the camera's own zoom, if Safari offers it
+  const [zoom, setZoomLevel] = useState(getBooth().zoom);
 
   // Box height per unit of box width, in fractions, so the box stays 4:3 on the real picture.
   const k = size ? size[0] / (size[1] * ASPECT) : 1;
@@ -46,6 +48,7 @@ export default function Crop() {
         if (!alive) return;
         const vw = v.videoWidth, vh = v.videoHeight;
         setSize([vw, vh]);
+        setRange(zoomRange());
         // start from the saved crop (snapped to 4:3 for this camera) or the whole picture
         const saved = getBooth().crop;
         const r = visibleRect(vw, vh, saved, ASPECT);
@@ -101,7 +104,7 @@ export default function Crop() {
   const save = () => {
     // a box covering (almost) the whole picture means "no crop"
     const full = size && rect.w >= whole(size[0], size[1]).w - 0.001;
-    setBooth({ crop: full ? null : rect });
+    setBooth({ crop: full ? null : rect, zoom: range ? zoom : null });
     navigate('/help?settings', { replace: true });
   };
 
@@ -137,8 +140,27 @@ export default function Crop() {
         )}
       </div>
 
+      {/* the camera's own zoom: sharper than cropping, but only some browsers allow it */}
+      {range && (
+        <label className="flex items-center" style={{ gap: '1em' }}>
+          <span className="boil-text">camera zoom</span>
+          <input type="range" min={range.min} max={range.max} step={range.step || 0.1} value={zoom || range.min}
+            onChange={(e) => { const z = Number(e.target.value); setZoomLevel(z); setZoom(z); }}
+            style={{ accentColor: '#111', width: '16em' }} />
+          <span style={{ fontSize: '0.8em' }}>{(zoom || range.min).toFixed(1)}x</span>
+        </label>
+      )}
+      {/* how many camera pixels each photo gets: a small box means a softer photo */}
+      {size && rect && (() => {
+        const px = Math.round(rect.w * size[0]);
+        return (
+          <span style={{ fontSize: '0.8em', opacity: 0.75 }}>
+            camera {size[0]}×{size[1]} · each photo {px}×{Math.round(px * 3 / 4)}{px < 900 ? ' · a little soft, try a bigger box' : ''}
+          </span>
+        );
+      })()}
       <div className="flex flex-wrap justify-center" style={{ gap: '2.4vmin' }}>
-        <DoodleButton onClick={() => navigate('/help?settings', { replace: true })}>cancel</DoodleButton>
+        <DoodleButton onClick={() => { if (range) setZoom(getBooth().zoom || range.min); navigate('/help?settings', { replace: true }); }}>cancel</DoodleButton>
         <DoodleButton onClick={() => size && setRect(whole(size[0], size[1]))}>whole picture</DoodleButton>
         <DoodleButton onClick={() => rect && save()}>save</DoodleButton>
       </div>

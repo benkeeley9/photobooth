@@ -1,5 +1,7 @@
 // Camera access. getUserMedia is the browser API that asks for the camera and returns
 // a live "stream"; we keep one stream for the whole visit so Safari only asks once.
+import { getBooth } from '../state/booth.js';
+
 export const MIRROR = true; // selfie-style: preview and photos are flipped like a mirror
 
 let stream = null;
@@ -44,9 +46,28 @@ export async function startCamera() {
   stream = await navigator.mediaDevices.getUserMedia({
     audio: false,
     // "ideal" = ask for this, accept the closest the camera can do. facingMode user = front camera.
-    video: { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1440 } },
+    // Ask for the sensor's full 12 MP picture so a zoomed-in crop still has plenty of pixels.
+    video: { facingMode: 'user', width: { ideal: 4032 }, height: { ideal: 3024 } },
   });
+  const zoom = getBooth().zoom;
+  if (zoom) await setZoom(zoom);
   return stream;
+}
+
+// The camera's own zoom, if this browser lets a web page use it. On the newer iPads the
+// front camera is a very wide lens; the Camera app shows a zoomed-in part of it by default
+// (its arrows button zooms out), but web pages are handed the full wide view. Returns
+// { min, max, step } or null when the browser does not offer zoom (then the crop does it).
+export function zoomRange() {
+  const track = stream?.getVideoTracks()[0];
+  const z = track?.getCapabilities?.().zoom;
+  return z && z.max > z.min ? z : null;
+}
+export async function setZoom(level) {
+  const track = stream?.getVideoTracks()[0], range = zoomRange();
+  if (!track || !range) return;
+  const z = Math.min(range.max, Math.max(range.min, level));
+  try { await track.applyConstraints({ advanced: [{ zoom: z }] }); } catch { /* not allowed: keep going without */ }
 }
 
 export function stopCamera() {
@@ -83,7 +104,10 @@ export function zoomStyle(vw, vh, rect) {
 export function grabFrame(video, rect) {
   const r = rect || { x: 0, y: 0, w: video.videoWidth, h: video.videoHeight };
   const c = document.createElement('canvas');
-  c.width = Math.round(r.w); c.height = Math.round(r.h);
+  // no wider than 1600 px: the strip's photos are about 1000 px, and four full 12 MP
+  // pictures would use a lot of the iPad's memory
+  const scale = Math.min(1, 1600 / r.w);
+  c.width = Math.round(r.w * scale); c.height = Math.round(r.h * scale);
   drawVisible(c.getContext('2d'), video, r, c.width, c.height);
   return c;
 }
