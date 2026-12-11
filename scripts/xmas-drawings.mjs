@@ -30,11 +30,11 @@ function pen(v, strokeWidth = 2.6) {
 
 // ------------------------------------------------------------ cat (sits on y = 172)
 const HEAD = 'M 52 80 C 47 60 49 40 55 20 C 66 28 75 37 81 44 C 93 40 107 40 119 44 C 125 37 134 28 145 20 C 151 40 153 60 148 80 C 146 104 124 117 100 117 C 76 117 54 104 52 80 Z';
-// Stick, drawn from photos of the real cat, sitting up like the first booth cat: a grey
-// tabby with broad dark swirls on his sides (not thin rings), fine stripes on the forehead,
+// Stick, drawn from photos of the real cat, sitting up like the first booth cat: a classic
+// brown tabby (warm tan fur, black stripes) with broad dark swirls on his sides (not thin rings), fine stripes on the forehead,
 // warm tan around the eyes and nose, a white chin, a pinky-tan nose, and big round eyes
 // that are mostly dark pupil inside a thin olive-yellow ring.
-const FUR = '#8a8074', FUR_DARK = '#5f574e', STRIPE = '#36312b', TAN = '#b39672', CREAM = '#eee7dc', EYE = '#bcae5f', PUPIL = '#1c1a18', NOSE = '#cf9a8a';
+const FUR = '#b8895a', FUR_DARK = '#7a5232', STRIPE = '#241811', TAN = '#d9ae74', CREAM = '#eee7dc', EYE = '#bcae5f', PUPIL = '#1c1a18', NOSE = '#cf9a8a';
 function cat(v, festive) {
   const k = pen(v, 3.4), thin = { strokeWidth: 2.2 }, stripe = { strokeWidth: 3, stroke: STRIPE, roughness: 0.5 };
   const fur = (d, c = FUR) => `<path d="${d}" fill="${c}"/>` + k.F(d, FUR_DARK, 7, { fillWeight: 1.2 });
@@ -54,10 +54,10 @@ function cat(v, festive) {
     + `<path d="M 100 104 L 100 176" stroke="${STRIPE}" stroke-width="7" opacity="0.6"/>`) + k.P(body);
   // white chest under the chin
   s += `<path d="M 84 118 C 88 132 112 132 116 118 Z" fill="${CREAM}"/>`;
-  // paws: grey, with a thin stripe across each
+  // paws: light tan, with a thin stripe across each
   for (const x of [82, 102]) {
     const paw = `M ${x} 172 C ${x} 156 ${x + 16} 156 ${x + 16} 172 Z`;
-    s += `<path d="${paw}" fill="#a39a8e"/>` + k.P(paw) + k.P(`M ${x + 3} 163 L ${x + 13} 163`, { ...stripe, strokeWidth: 2.2 });
+    s += `<path d="${paw}" fill="#cfa274"/>` + k.P(paw) + k.P(`M ${x + 3} 163 L ${x + 13} 163`, { ...stripe, strokeWidth: 2.2 });
   }
   // head: pointy ears with pink-tan insides
   s += fur(HEAD);
