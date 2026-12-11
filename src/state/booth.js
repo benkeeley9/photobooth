@@ -1,6 +1,7 @@
 // Tiny app-wide store: the choices that several screens need to share.
 // Components read it with useBooth() and change it with setBooth({ ... }).
 import { useSyncExternalStore } from 'react';
+import { withDefaults } from '../lib/look.js';
 
 const saved = (key, fallback) => {
   try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
@@ -18,6 +19,7 @@ let state = {
   sound: saved('pb.sound', '0') === '1',   // muted by default
   theme: saved('pb.theme', 'christmas'),   // 'plain' | 'christmas'
   crop: savedCrop(),                       // camera zoom/crop, set once in settings
+  look: (() => { try { return withDefaults(JSON.parse(saved('pb.look', 'null'))); } catch { return withDefaults(null); } })(), // photo tones + grain
 };
 const listeners = new Set();
 
@@ -33,6 +35,7 @@ export function setBooth(patch) {
     localStorage.setItem('pb.sound', state.sound ? '1' : '0');
     localStorage.setItem('pb.theme', state.theme);
     localStorage.setItem('pb.crop', JSON.stringify(state.crop));
+    localStorage.setItem('pb.look', JSON.stringify(state.look));
   } catch { /* private mode: settings just won't persist */ }
   listeners.forEach((fn) => fn());
 }

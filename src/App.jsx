@@ -7,6 +7,7 @@ import Final from './screens/Final.jsx';
 import Gallery from './screens/Gallery.jsx';
 import Help from './screens/Help.jsx';
 import Crop from './screens/Crop.jsx';
+import Look from './screens/Look.jsx';
 
 // One entry per screen. The flow is: / -> /booth -> /shoot -> /pickup -> /strip/:id
 export default function App() {
@@ -20,6 +21,7 @@ export default function App() {
       <Route path="/gallery" element={<Gallery />} />
       <Route path="/help" element={<Help />} />
       <Route path="/crop" element={<Crop />} />
+      <Route path="/look" element={<Look />} />
       {/* any unknown address goes back to the front of the booth */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

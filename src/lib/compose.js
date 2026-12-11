@@ -1,5 +1,7 @@
-// Builds the finished strip: background -> 4 photos -> optional b&w pass -> frame artwork.
+// Builds the finished strip: background -> 4 photos -> photo look (tones + grain) -> frame artwork.
 // A <canvas> is a drawable bitmap; at the end we export it as a JPEG "Blob" (a file in memory).
+import { lookOnCanvas } from './look.js';
+import { getBooth } from '../state/booth.js';
 
 function loadImage(url) {
   return new Promise((resolve, reject) => {
@@ -35,20 +37,6 @@ function drawCover(ctx, src, slot) {
   ctx.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, slot.x, slot.y, slot.w, slot.h);
 }
 
-// Manual black & white: canvas filters are unreliable on iPad Safari, so we convert
-// each pixel ourselves (weighted average of red/green/blue, plus a little contrast).
-function toBlackAndWhite(ctx, slot) {
-  const data = ctx.getImageData(slot.x, slot.y, slot.w, slot.h);
-  const px = data.data; // [r, g, b, a, r, g, b, a, ...]
-  for (let i = 0; i < px.length; i += 4) {
-    let v = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-    v = (v - 128) * 1.12 + 128;
-    v = v < 0 ? 0 : v > 255 ? 255 : v;
-    px[i] = px[i + 1] = px[i + 2] = v;
-  }
-  ctx.putImageData(data, slot.x, slot.y);
-}
-
 export async function composeStrip(frame, shots, mode) {
   const [W, H] = frame.size;
   const canvas = document.createElement('canvas');
@@ -66,7 +54,9 @@ export async function composeStrip(frame, shots, mode) {
     if (!shots[i]) return;
     const slot = { x: Math.round(raw.x), y: Math.round(raw.y), w: Math.round(raw.w), h: Math.round(raw.h) };
     drawCover(ctx, shots[i], slot);
-    if (mode === 'bw') toBlackAndWhite(ctx, slot);
+    // tone the photo (black & white or colour look, plus grain). Pixel by pixel, because canvas
+    // filters are unreliable on iPad Safari. A null mode means the photos are already toned.
+    if (mode) lookOnCanvas(ctx, slot.x, slot.y, slot.w, slot.h, mode, getBooth().look);
   });
 
   if (art && frame.layer !== 'under') ctx.drawImage(art, 0, 0, W, H);

@@ -36,7 +36,7 @@ function Setting({ label, value, onClick }) {
 
 export default function Help() {
   const navigate = useNavigate();
-  const { sound, theme, crop } = useBooth();
+  const { sound, theme, crop, look } = useBooth();
   // the settings box starts open when coming back from the camera crop screen
   const [showSettings, setShowSettings] = useState(() => new URLSearchParams(location.search).has('settings')); // the gear opens and closes the settings box
   const nextTheme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
@@ -61,6 +61,8 @@ export default function Help() {
               <Setting label="theme" value={theme} onClick={() => setBooth({ theme: nextTheme })} />
               <Setting label="sound effects" value={sound ? 'on' : 'off'} onClick={() => setBooth({ sound: !sound })} />
               <Setting label="camera crop" value={crop ? 'zoomed in' : 'whole picture'} onClick={() => navigate('/crop')} />
+              <Setting label="photo look" value="adjust" onClick={() => navigate('/look')} />
+              <Setting label="film grain" value={look.grain ? 'on' : 'off'} onClick={() => setBooth({ look: { ...look, grain: !look.grain } })} />
             </div>
           </section>
         )}

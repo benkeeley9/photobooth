@@ -81,17 +81,22 @@ export function zoomStyle(vw, vh, rect) {
 // Copies part of the current video picture (`rect`, from visibleRect) onto a canvas at the
 // camera's full resolution. With no rect it copies the whole picture.
 export function grabFrame(video, rect) {
-  const vw = video.videoWidth, vh = video.videoHeight;
-  const r = rect || { x: 0, y: 0, w: vw, h: vh };
+  const r = rect || { x: 0, y: 0, w: video.videoWidth, h: video.videoHeight };
   const c = document.createElement('canvas');
   c.width = Math.round(r.w); c.height = Math.round(r.h);
-  const ctx = c.getContext('2d');
-  // rect is measured in the mirrored picture; in the camera's own picture that area sits
-  // the same distance from the other side
-  const sx = MIRROR ? vw - r.x - r.w : r.x;
-  if (MIRROR) { ctx.translate(c.width, 0); ctx.scale(-1, 1); }
-  ctx.drawImage(video, sx, r.y, r.w, r.h, 0, 0, c.width, c.height);
+  drawVisible(c.getContext('2d'), video, r, c.width, c.height);
   return c;
+}
+
+// Draws the `rect` part of the video (measured in the mirrored picture) into a W x H canvas,
+// mirrored like the preview. Used for photos and for the live toned previews.
+export function drawVisible(ctx, video, r, W, H) {
+  // in the camera's own (unmirrored) picture that area sits the same distance from the other side
+  const sx = MIRROR ? video.videoWidth - r.x - r.w : r.x;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (MIRROR) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(video, sx, r.y, r.w, r.h, 0, 0, W, H);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 
 // Turns a camera error into words for the booth's little screen.

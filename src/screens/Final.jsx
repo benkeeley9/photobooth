@@ -60,8 +60,8 @@ export default function Final() {
         photos.current = await photosFromStrip(strip.blob, made.photos, made.size);
       }
       const next = frames[(frameAt + step + count) % count];
-      // 'color' here means "leave the photos as they are": a black and white strip stays black and white.
-      const blob = await composeStrip(next, photos.current, 'color');
+      // null means "leave the photos as they are": they were already toned when the strip was first made.
+      const blob = await composeStrip(next, photos.current, null);
       // Show the new strip straight away, then save it in the background. Saves are
       // chained one after another so a quick double tap cannot store them out of order.
       if (urlRef.current) URL.revokeObjectURL(urlRef.current);

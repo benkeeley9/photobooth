@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Wobble from '../components/Wobble.jsx';
+import LookPreview from '../components/LookPreview.jsx';
 import { place, stageStyle } from '../lib/stage.js';
 import { useFrames } from '../lib/frames.js';
 import { startCamera, stopCamera, grabFrame, visibleRect, zoomStyle, MIRROR } from '../lib/camera.js';
@@ -28,7 +29,7 @@ function pickCheers(n) {
 export default function Shoot() {
   const navigate = useNavigate();
   const frames = useFrames();
-  const { mode, frameIndex, crop } = useBooth();
+  const { mode, frameIndex, crop, look } = useBooth();
   const [size, setSize] = useState(null);     // the camera picture's [width, height], once known
   const view = useRef({});                   // latest crop + photo shape, read by the picture-taking loop
   const video = useRef(null);            // a ref gives us the real <video> element
@@ -81,7 +82,8 @@ export default function Shoot() {
   const slot = frame?.photos[0] || { w: 4, h: 3 };
   view.current = { crop, aspect: slot.w / slot.h };
   // once the camera size is known, zoom the preview into the saved crop
-  const zoom = size ? zoomStyle(size[0], size[1], visibleRect(size[0], size[1], crop, slot.w / slot.h)) : null;
+  const shown = size ? visibleRect(size[0], size[1], crop, slot.w / slot.h) : null;
+  const zoom = shown ? zoomStyle(size[0], size[1], shown) : null;
 
   return (
     <main className="h-full flex items-center justify-center overflow-hidden">
@@ -93,7 +95,9 @@ export default function Shoot() {
             <video ref={video} playsInline muted autoPlay
               style={{ ...(zoom || { width: '100%', height: '100%', objectFit: 'cover' }),
                        transform: MIRROR ? 'scaleX(-1)' : 'none',
-                       filter: mode === 'bw' ? 'grayscale(1) contrast(1.1)' : 'none' }} />
+                       filter: mode === 'bw' ? 'grayscale(1)' : 'none' }} />
+            {/* the toned preview (black & white / colour look + grain) sits on top of the plain video */}
+            {shown && <LookPreview video={video} rect={shown} mode={mode} look={look} style={{ position: 'absolute', inset: 0 }} />}
             {count !== null && (
               <div key={count} className="pop absolute inset-0 flex items-center justify-center">
                 <span className="boil-text" style={{ fontSize: '26cqw', color: '#fff', textShadow: '0 0 1.2cqw rgba(0,0,0,.75)', WebkitTextStroke: '0.35cqw #111', paintOrder: 'stroke fill' }}>{count}</span>
