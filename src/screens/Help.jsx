@@ -2,21 +2,20 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DoodleButton from '../components/DoodleButton.jsx';
 import Wobble from '../components/Wobble.jsx';
+import ColorWord from '../components/ColorWord.jsx';
 import { useBooth, setBooth, THEMES } from '../state/booth.js';
 
 const QA = [
   ['How does it work?',
-   'Step inside, choose colour or black and white, pick a frame, then pull the lever down. The booth counts down and takes 4 photos, then prints your strip.'],
+   <>Step inside, choose <ColorWord /> or black and white, pick a frame, then pull the lever down. The booth counts down and takes 4 photos, then prints your strip.</>],
   ['Are my photos saved?',
-   'Yes. Every strip is saved to the booth gallery by itself the moment it prints. Tap the lit-up window on the front of the booth to see them all.'],
+   <>Yes. Every strip is saved to the booth gallery by itself the moment it prints. Tap the lit-up window on the front of the booth to see them all.<br />Every strip is also saved to the cloud for safekeeping and memories!</>],
   ['How do I get my strip on my phone?',
-   'Press "share" on the strip screen. From there you can AirDrop it, text it, or choose "Save Image" to put it in Photos. You can also press and hold the strip and choose "Save to Photos".'],
+   'Press "send me this!" on the strip screen. From there you can AirDrop it, text it, or choose "Save Image" to put it in Photos. You can also press and hold the strip and choose "Save to Photos".'],
   ['Can I change the frame?',
    'Yes. Inside the booth, use the arrows next to the sample strip to flip through the frames before you pull the lever. You can also change it afterwards: open any strip from the gallery and use the arrows next to "frame".'],
-  ['Colour or black and white?',
+  [<><ColorWord word="Color" /> or black and white?</>,
    'Flip the switch inside the booth before you pull the lever. Each strip can be different.'],
-  ['Who can see my photos?',
-   'Anyone using this booth can open the gallery. Strips stay on this iPad and are never uploaded anywhere.'],
   ['Can I delete a strip?',
    'Only your own, right after it prints: the strip screen has "delete this strip". Once you leave that screen it stays in the gallery.'],
   ['The camera is not working.',
@@ -42,11 +41,12 @@ export default function Help() {
   const nextTheme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
   return (
     <main className="page h-full overflow-auto" style={{ padding: '3vmin 5vmin 8vmin' }}>
-      <div className="flex items-center" style={{ gap: '4vmin', marginBottom: '3vmin' }}>
-        <DoodleButton onClick={() => navigate('/')}>← booth</DoodleButton>
-        <span className="font-sign font-light" style={{ fontSize: '2em', letterSpacing: '0.12em', flex: 1 }}>HOW IT WORKS</span>
+      {/* three columns, the outer two equal, so the title sits in the true middle */}
+      <div className="items-center" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)', gap: '4vmin', marginBottom: '3vmin' }}>
+        <DoodleButton onClick={() => navigate('/')} style={{ justifySelf: 'start' }}>← booth</DoodleButton>
+        <span className="font-sign font-light text-center" style={{ fontSize: 'min(2em, 4.4vw)', whiteSpace: 'nowrap', letterSpacing: '0.12em', paddingLeft: '0.12em' /* balances the space letter-spacing adds after the last letter */ }}>HOW IT WORKS</span>
         <button type="button" onClick={() => setShowSettings((v) => !v)} aria-label="Settings" aria-expanded={showSettings}
-          className="relative active:scale-90 transition-transform" style={{ width: '3.4em', height: '3.4em', flex: 'none' }}>
+          className="relative active:scale-90 transition-transform" style={{ width: '3.4em', height: '3.4em', justifySelf: 'end' }}>
           <Wobble name="ui/gear" style={{ position: 'absolute', inset: 0 }} />
         </button>
       </div>
@@ -62,8 +62,8 @@ export default function Help() {
             </div>
           </section>
         )}
-        {QA.map(([q, a]) => (
-          <section key={q} style={{ marginBottom: '1.4em' }}>
+        {QA.map(([q, a], i) => (
+          <section key={i} style={{ marginBottom: '1.4em' }}>
             <h2 className="boil-text" style={{ fontSize: '1.35em', fontWeight: 700 }}>{q}</h2>
             <p style={{ fontSize: '0.92em', lineHeight: 1.3, marginTop: '0.3em' }}>{a}</p>
           </section>
