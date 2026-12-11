@@ -29,14 +29,13 @@ export function Snowfall({ count = 42 }) {
   );
 }
 
-// BEHIND the booth: two big trees peeking out at the sides, snowy ground, and a sheet of
+// BEHIND the booth: two big trees peeking out at the sides, and a sheet of
 // "paper" the shape of the booth so the trees do not show through its walls.
 export function ChristmasBack({ at }) {
   return (
     <>
       <Wobble name="xmas/tree" className="abs" style={at(-209, 250, 418, 636)} />
       <Wobble name="xmas/tree" className="abs" style={at(834, 330, 352, 536)} />
-      <Wobble name="xmas/ground" className="abs" style={at(-260, 830, 1520, 130)} />
       <div className="abs" style={{ ...at(61, 31, 638, 128), background: PAPER }} />
       <div className="abs" style={{ ...at(61, 193, 878, 658), background: PAPER }} />
     </>
@@ -61,12 +60,13 @@ export function ChristmasDecor({ at }) {
   );
 }
 
-// IN FRONT of the booth: the snowman and a little tree, plus a tap spot over the top of
+// IN FRONT of the booth: snowy ground over its base, the snowman and a little tree, plus a tap spot over the top of
 // the big tree on the right that shows a little hand-written note with an arrow.
 export function ChristmasFront({ at }) {
   const [taps, setTaps] = useState(0); // counting taps replays the note each time
   return (
     <>
+      <Wobble name="xmas/ground" className="abs" style={{ ...at(-260, 830, 1520, 130), pointerEvents: 'none' }} />
       <Wobble name="xmas/tree" className="abs" style={at(951, 560, 198, 301)} />
       <Wobble name="xmas/snowman" className="abs" style={at(-55, 596, 190, 290)} />
       <button type="button" aria-label="Our Christmas tree" className="abs" onClick={() => setTaps((n) => n + 1)}

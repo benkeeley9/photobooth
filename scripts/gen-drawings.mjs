@@ -107,7 +107,6 @@ const drawings = {
   // ---- inside the booth
   'inside/screen': { w: 700, h: 110, shapes: [rect(4, 4, 692, 102), rect(16, 16, 668, 78)] },
   'inside/lightbox': { w: 340, h: 440, shapes: [rect(4, 4, 332, 432), rect(22, 22, 296, 396)] },
-  'inside/sticker': { w: 140, h: 140, shapes: [circle(70, 70, 126)] },
   'inside/toggleBw': {
     w: 130, h: 60,
     shapes: [round(5, 8, 120, 44, 22), circle(34, 30, 40, filled), line(34, 30, 84, 30), circle(34, 30, 10)],

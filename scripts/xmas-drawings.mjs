@@ -46,7 +46,8 @@ function cat(v, festive) {
   const tail = 'M 136 170 C 168 174 188 152 182 128 C 178 112 162 106 154 114 C 149 120 154 128 161 126 C 168 134 168 152 156 158 C 150 161 143 161 137 158 Z';
   s += fur(tail) + clip('tl', tail, blot('M 172 116 L 186 124 L 182 134 L 166 126 Z') + blot('M 166 146 L 182 150 L 178 160 L 162 154 Z')) + k.P(tail);
   // body, with broad swirls on the sides and a darker stripe down the back
-  const body = 'M 60 172 C 46 132 68 104 100 104 C 132 104 154 132 140 172 Z';
+  // (the bottom is a soft curve with rounded corners, not a flat cut)
+  const body = 'M 62 168 C 46 132 68 104 100 104 C 132 104 154 132 138 168 C 134 177 120 178 100 178 C 80 178 66 177 62 168 Z';
   s += fur(body) + clip('bd', body,
     blot('M 56 128 C 68 118 82 124 80 138 C 78 150 66 154 60 146 C 70 146 74 138 70 132 C 66 128 60 132 56 128 Z')
     + blot('M 144 128 C 132 118 118 124 120 138 C 122 150 134 154 140 146 C 130 146 126 138 130 132 C 134 128 140 132 144 128 Z')

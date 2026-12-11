@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Wobble from '../components/Wobble.jsx';
 import FrameStrip from '../components/FrameStrip.jsx';
+import ColorWord from '../components/ColorWord.jsx';
 import Toggle from '../components/Toggle.jsx';
 import Lever from '../components/Lever.jsx';
 import { place, stageStyle } from '../lib/stage.js';
@@ -79,25 +80,19 @@ export default function Inside() {
           <span className="boil-text opacity-70" style={hand(2.6)}>{frame ? `${frame.name} · ${index + 1}/${count}` : ''}</span>
         </div>
 
-        {/* price sticker */}
-        <Wobble name="inside/sticker" style={{ ...p(712, 400, 140, 140), transform: 'rotate(6deg)' }} />
-        <div className="flex items-center justify-center text-center" style={{ ...p(712, 400, 140, 140), transform: 'rotate(6deg)' }}>
-          <span className="boil-text" style={{ ...hand(3.3), lineHeight: 0.9 }}>$0<br />=<br />4 pics</span>
-        </div>
-
         {/* b&w / color switch */}
         <div className="flex items-center justify-end" style={p(300, 668, 122, 60)}>
           <span className="boil-text" style={{ ...hand(3.6), opacity: mode === 'bw' ? 1 : 0.45 }}>b&amp;w</span>
         </div>
         <Toggle style={p(435, 668, 130, 60)} />
         <div className="flex items-center" style={p(578, 668, 122, 60)}>
-          <span className="boil-text" style={{ ...hand(3.6), opacity: mode === 'color' ? 1 : 0.45 }}>color</span>
+          <span className="boil-text" style={{ ...hand(3.6), opacity: mode === 'color' ? 1 : 0.45 }}><ColorWord /></span>
         </div>
 
         {/* instructions */}
         <Wobble name="inside/instructions" style={p(40, 758, 640, 220)} />
         {[
-          ['1', 'flip the switch for b&w or color'],
+          ['1', <>flip the switch for b&amp;w or <ColorWord /></>],
           ['2', 'pick a frame with the arrows'],
           ['3', 'pull the lever down and smile 4 times'],
         ].map(([n, text], i) => (
@@ -108,10 +103,10 @@ export default function Inside() {
         ))}
 
         {/* panel with a ready light: green when the camera is ready (decoration, not a button) */}
-        <div className="text-center" style={p(700, 722, 110, 32)}><span className="boil-text" style={hand(3)}>{ready ? 'ready' : 'wait'}</span></div>
-        <Wobble name="inside/selectPanel" style={p(700, 758, 110, 220)} />
+        <div className="text-center" style={p(724, 722, 110, 32)}><span className="boil-text" style={hand(3)}>{ready ? 'ready' : 'wait'}</span></div>
+        <Wobble name="inside/selectPanel" style={p(724, 758, 110, 220)} />
         <div aria-hidden="true" className="rounded-full"
-          style={{ ...p(734, 785, 42, 42), background: ready ? 'var(--color-go)' : '#bbb', transition: 'background 300ms',
+          style={{ ...p(758, 785, 42, 42), background: ready ? 'var(--color-go)' : '#bbb', transition: 'background 300ms',
                    boxShadow: 'inset 0 -0.4cqw 0 rgba(0,0,0,.18)' }} />
 
         {/* pull lever */}
