@@ -69,9 +69,9 @@ export default function Final() {
     setBusy(false);
   };
   const remove = async () => {
-    if (!confirmDelete) { setConfirmDelete(true); return; }
+    setConfirmDelete(false);
     await deleteStrip(id);
-    navigate('/', { replace: true });
+    navigate('/', { replace: true }); // back outside the booth
   };
 
   if (strip === undefined) return <main className="page h-full flex items-center justify-center"><span className="boil-text">developing…</span></main>;
@@ -85,39 +85,66 @@ export default function Final() {
   }
 
   return (
-    <main className="page h-full flex flex-wrap items-center justify-center overflow-auto" style={{ gap: '5vmin', padding: '3vmin' }}>
-      {/* A real <img>: long-pressing it on iPad also offers "Save to Photos". */}
-      <img src={url} alt="Your photo strip"
-        style={{ maxHeight: '90dvh', maxWidth: '44vw', boxShadow: '0 0 0 1px rgba(17,17,17,.5), 0.6vmin 0.8vmin 0 rgba(17,17,17,.12)',
-                 transform: 'rotate(-1.5deg)', WebkitTouchCallout: 'default', userSelect: 'auto', WebkitUserSelect: 'auto' }} />
+    <main className="page h-full flex flex-col overflow-auto" style={{ padding: '3vmin' }}>
+      <div className="flex-1 flex flex-wrap items-center justify-center" style={{ gap: '5vmin' }}>
+        {/* the strip, with its frame picker right underneath */}
+        <div className="flex flex-col items-center" style={{ gap: '2vmin' }}>
+          {/* A real <img>: long-pressing it on iPad also offers "Save to Photos". */}
+          <img src={url} alt="Your photo strip"
+            style={{ maxHeight: '76dvh', maxWidth: '36vw', boxShadow: '0 0 0 1px rgba(17,17,17,.5), 0.6vmin 0.8vmin 0 rgba(17,17,17,.12)',
+                     transform: 'rotate(-1.5deg)', WebkitTouchCallout: 'default', userSelect: 'auto', WebkitUserSelect: 'auto' }} />
+          {/* change the frame of this strip, any time */}
+          {count > 1 && (
+            <div className="flex items-center" style={{ gap: '0.4em', fontSize: '0.85em', opacity: busy ? 0.5 : 1 }}>
+              <button type="button" aria-label="Previous frame" onClick={() => changeFrame(-1)} disabled={busy} style={{ position: 'relative', width: '1.8em', height: '2.7em' }}>
+                <Wobble name="ui/chevL" style={{ position: 'absolute', inset: 0 }} />
+              </button>
+              {/* Fixed width (fits the longest name, "red and green stripes") so the arrows never
+                  move between frames: otherwise a quick second tap misses the arrow. */}
+              <span className="boil-text text-center" style={{ width: '13em', whiteSpace: 'nowrap' }}>frame: {frames[frameAt].name.toLowerCase()}</span>
+              <button type="button" aria-label="Next frame" onClick={() => changeFrame(1)} disabled={busy} style={{ position: 'relative', width: '1.8em', height: '2.7em' }}>
+                <Wobble name="ui/chevR" style={{ position: 'absolute', inset: 0 }} />
+              </button>
+            </div>
+          )}
+        </div>
 
-      <div className="flex flex-col items-center" style={{ gap: '2.2vmin' }}>
-        <Wobble name="final/scissors" style={{ width: '6em', height: '4.15em' }} />
-        <span className="boil-text" style={{ fontSize: '1.7em' }}>here's your strip!</span>
-        <span className="boil-text opacity-70">saved to the gallery ✓</span>
-        <DoodleButton onClick={() => navigate('/')} style={{ fontSize: '1.25em' }}>exit booth</DoodleButton>
-        {/* change the frame of this strip, any time */}
-        {count > 1 && (
-          <div className="flex items-center" style={{ gap: '0.6em', opacity: busy ? 0.5 : 1 }}>
-            <button type="button" aria-label="Previous frame" onClick={() => changeFrame(-1)} disabled={busy} style={{ position: 'relative', width: '1.8em', height: '2.7em' }}>
-              <Wobble name="ui/chevL" style={{ position: 'absolute', inset: 0 }} />
-            </button>
-            {/* Fixed width (fits the longest name, "red and green stripes") so the arrows never
-                move between frames: otherwise a quick second tap misses the arrow. */}
-            <span className="boil-text text-center" style={{ width: '13em', whiteSpace: 'nowrap' }}>frame: {frames[frameAt].name.toLowerCase()}</span>
-            <button type="button" aria-label="Next frame" onClick={() => changeFrame(1)} disabled={busy} style={{ position: 'relative', width: '1.8em', height: '2.7em' }}>
-              <Wobble name="ui/chevR" style={{ position: 'absolute', inset: 0 }} />
-            </button>
-          </div>
-        )}
-        <DoodleButton onClick={share}>share</DoodleButton>
-        <span className="boil-text opacity-70" style={{ fontSize: '0.85em', minHeight: '1em' }}>{note}</span>
-        {fresh && (
-          <button type="button" onClick={remove} className="boil-text underline opacity-70" style={{ padding: '0.6em' }}>
-            {confirmDelete ? 'tap again to delete forever' : 'delete this strip'}
-          </button>
-        )}
+        <div className="flex flex-col items-center" style={{ gap: '2.2vmin' }}>
+          <Wobble name="final/scissors" style={{ width: '6em', height: '4.15em' }} />
+          <span className="boil-text" style={{ fontSize: '1.7em' }}>here's your strip!</span>
+          <span className="boil-text opacity-70">saved to the gallery ✓</span>
+          <DoodleButton onClick={share} style={{ fontSize: '1.25em' }}>send me this!</DoodleButton>
+          <span className="boil-text opacity-70" style={{ fontSize: '0.85em', minHeight: '1em' }}>{note}</span>
+          <DoodleButton onClick={() => navigate('/gallery')} style={{ minWidth: '9.5em' }}>view gallery</DoodleButton>
+          <DoodleButton onClick={() => navigate('/')} style={{ minWidth: '9.5em' }}>exit booth</DoodleButton>
+        </div>
       </div>
+
+      {fresh && (
+        <div className="text-center" style={{ paddingTop: '2vmin' }}>
+          <button type="button" onClick={() => setConfirmDelete(true)} className="boil-text underline opacity-60" style={{ padding: '0.6em', fontSize: '0.9em' }}>
+            delete this strip
+          </button>
+        </div>
+      )}
+
+      {/* "are you sure?" popup before anything is deleted */}
+      {confirmDelete && (
+        <div className="fixed inset-0 flex items-center justify-center" style={{ background: 'rgba(17,17,17,.35)', zIndex: 50 }}
+          onClick={() => setConfirmDelete(false)}>
+          <div role="alertdialog" aria-modal="true" aria-labelledby="del-title" onClick={(e) => e.stopPropagation()}
+            className="relative flex flex-col items-center text-center"
+            style={{ background: 'var(--color-paper)', padding: '4vmin 5vmin', gap: '2.5vmin', maxWidth: '88vw' }}>
+            <Wobble name="ui/button" style={{ position: 'absolute', inset: 0 }} />
+            <span id="del-title" className="boil-text relative" style={{ fontSize: '1.5em' }}>delete this strip?</span>
+            <span className="boil-text relative opacity-70">it will be gone from the gallery for good.</span>
+            <div className="relative flex flex-wrap justify-center" style={{ gap: '3vmin' }}>
+              <DoodleButton onClick={() => setConfirmDelete(false)}>keep it</DoodleButton>
+              <DoodleButton onClick={remove}>yes, delete</DoodleButton>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

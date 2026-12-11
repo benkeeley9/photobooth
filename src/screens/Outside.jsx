@@ -78,7 +78,7 @@ export default function Outside() {
         </button>
         {/* the label under the lightbox is a second way into the gallery */}
         <button type="button" onClick={() => navigate('/gallery')} className="abs text-center" style={at(344, 590, 110, 70)}>
-          <span className="boil-text" style={{ fontSize: '3cqw' }}>view<br />strips</span>
+          <span className="boil-text" style={{ fontSize: '3cqw' }}>view<br />gallery</span>
         </button>
 
         {/* curtain: slides left and squeezes when entering */}

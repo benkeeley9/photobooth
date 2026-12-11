@@ -9,7 +9,7 @@ import { getBooth, getShots } from '../state/booth.js';
 import { play } from '../lib/sound.js';
 
 const p = place(1000, 1000);
-const WAIT_SECONDS = 5;
+const WAIT_SECONDS = 3;
 
 export default function Pickup() {
   const navigate = useNavigate();
