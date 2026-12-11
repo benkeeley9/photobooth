@@ -39,7 +39,7 @@ export default function Gallery() {
         <span className="font-sign font-light" style={{ fontSize: '2em', letterSpacing: '0.12em' }}>GALLERY</span>
         <span className="boil-text opacity-70" style={{ fontSize: '0.85em', textAlign: 'right' }}>
           {strips ? `${strips.length} strip${strips.length === 1 ? '' : 's'}` : ''}
-          {strips?.length > 0 && <><br />{waiting ? `${waiting} waiting to back up` : 'all backed up ☁'}</>}
+          {strips?.length > 0 && <><br />{waiting ? `${waiting} waiting to back up` : <>all backed up <span style={{ position: 'relative', top: '0.18em' }}>☁</span></>}</>}
         </span>
       </div>
 

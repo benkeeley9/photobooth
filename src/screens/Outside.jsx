@@ -53,7 +53,7 @@ export default function Outside() {
 
         {/* sign lettering */}
         <div className="abs flex items-center justify-center" style={at(76, 46, 608, 98)}>
-          <span className="font-sign font-light" style={{ fontSize: '5.6cqw', letterSpacing: '0.07em', whiteSpace: 'nowrap', color: xmas ? '#7a1414' : undefined }}>
+          <span className="font-sign font-light" style={{ fontSize: '5.1cqw', letterSpacing: '0.06em', whiteSpace: 'nowrap', color: xmas ? '#7a1414' : undefined }}>
             STICK&apos;S PHOTOBOOTH
           </span>
         </div>
@@ -77,7 +77,7 @@ export default function Outside() {
           })}
         </button>
         {/* the label under the lightbox is a second way into the gallery */}
-        <button type="button" onClick={() => navigate('/gallery')} className="abs text-center" style={at(326, 590, 110, 70)}>
+        <button type="button" onClick={() => navigate('/gallery')} className="abs text-center" style={at(344, 590, 110, 70)}>
           <span className="boil-text" style={{ fontSize: '3cqw' }}>view<br />strips</span>
         </button>
 
