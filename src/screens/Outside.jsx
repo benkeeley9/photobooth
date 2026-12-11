@@ -64,10 +64,10 @@ export default function Outside() {
           {SAMPLE_STRIPS.map((s, i) => {
             const tilt = { transform: `rotate(${s.tilt}deg) translateY(${s.lift}%)` };
             return recent[i] ? (
-              <img key={i} src={recent[i]} alt="" draggable={false}
+              <img key={i} src={recent[i]} alt="" draggable={false} className="rattle"
                 style={{ height: '13.6cqw', boxShadow: '0 0 0 1px rgba(17,17,17,.6)', ...tilt }} />
             ) : (
-              <div key={i} className="bg-white border border-ink/70 flex flex-col"
+              <div key={i} className="rattle bg-white border border-ink/70 flex flex-col"
                 style={{ width: '3.4cqw', height: '13.6cqw', padding: '0.3cqw', gap: '0.3cqw', ...tilt }}>
                 {[0, 1, 2, 3].map((c) => (
                   <div key={c} className="flex-1" style={{ background: `hsl(0 0% ${34 + ((i * 3 + c * 5) % 4) * 9}%)` }} />
